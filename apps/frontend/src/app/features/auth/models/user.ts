@@ -13,5 +13,6 @@ export interface User {
   isActive: boolean;
   avatarVersion: number | null;
   hasPassword: boolean;
+  isDemo: boolean;
   createdAt: string;
 }

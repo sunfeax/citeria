@@ -89,6 +89,17 @@ export const FAQ_SECTIONS: FaqSection[] = [
     title: 'Account',
     items: [
       {
+        question: 'Can I try Citeria without signing up?',
+        isPopular: true,
+        answer:
+          'Yes. On the login page select Try as a client or Try as a specialist. You get your own demo account with sample bookings, and you can switch between the two roles at any time.',
+      },
+      {
+        question: 'How long is my account kept?',
+        answer:
+          'Citeria is a demo project, so every account and its data are deleted after 24 hours. You can sign up or start a new demo again whenever you like.',
+      },
+      {
         question: 'Can I sign in with Google?',
         answer:
           'Yes. If your Google email matches an existing account, you are signed in to that account.',

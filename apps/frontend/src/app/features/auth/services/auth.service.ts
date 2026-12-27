@@ -15,6 +15,7 @@ import { TabSyncService } from '../../../core/services/tab-sync.service';
 import { AppError } from '../../../shared/models/app-error';
 import { homePath } from '../../../shared/util/auth-return-url';
 import { publicRoutePaths, routePaths } from '../../../shared/util/route-paths';
+import { DemoLoginRequest } from '../models/demo-login';
 import { GoogleLoginRequest } from '../models/google-login';
 import { LoginRequest, LoginResponse } from '../models/login';
 import { RefreshResponse } from '../models/refresh';
@@ -61,6 +62,18 @@ export class AuthService {
   loginWithGoogle(payload: GoogleLoginRequest): Observable<LoginResponse> {
     return this.authHttpService
       .loginWithGoogle(payload)
+      .pipe(tap(response => this.startSession(response)));
+  }
+
+  loginAsDemo(payload: DemoLoginRequest): Observable<LoginResponse> {
+    return this.authHttpService
+      .loginAsDemo(payload)
+      .pipe(tap(response => this.startSession(response)));
+  }
+
+  switchDemoRole(): Observable<LoginResponse> {
+    return this.authHttpService
+      .switchDemoRole()
       .pipe(tap(response => this.startSession(response)));
   }
 

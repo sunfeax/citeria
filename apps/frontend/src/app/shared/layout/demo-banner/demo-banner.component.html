@@ -1,0 +1,26 @@
+<aside class="demo-banner" aria-label="Demo account">
+  <mat-icon class="demo-banner__icon" aria-hidden="true">science</mat-icon>
+  <p class="demo-banner__text">
+    <strong>Demo {{ isSpecialist() ? 'specialist' : 'client' }}.</strong>
+    @if (isSpecialist()) {
+      Accept a request and the client pays within half a minute.
+    } @else {
+      Book a visit and the specialist accepts within half a minute.
+    }
+    Everything here is deleted after {{ lifetimeHours }} hours.
+  </p>
+  <button
+    matButton="outlined"
+    type="button"
+    class="demo-banner__action"
+    [disabled]="isSwitching()"
+    (click)="switchRole()"
+  >
+    @if (isSwitching()) {
+      <mat-progress-spinner mode="indeterminate" diameter="18" />
+    } @else {
+      <mat-icon aria-hidden="true">swap_horiz</mat-icon>
+    }
+    Switch to {{ isSpecialist() ? 'client' : 'specialist' }}
+  </button>
+</aside>

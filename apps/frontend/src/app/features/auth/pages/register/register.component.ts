@@ -23,6 +23,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { ACCOUNT_LIFETIME_HOURS } from '../../../../core/config/demo.config';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { getFieldError, handleSubmitError } from '../../../../shared/util/form-errors';
 import {
@@ -72,6 +73,7 @@ export class RegisterComponent {
 
   readonly UserType = UserType;
   readonly routePaths = routePaths;
+  readonly accountLifetimeHours = ACCOUNT_LIFETIME_HOURS;
   readonly returnUrl = authReturnUrl(
     inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'),
   );

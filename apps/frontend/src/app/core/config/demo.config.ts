@@ -1,0 +1,1 @@
+export const ACCOUNT_LIFETIME_HOURS = 24;

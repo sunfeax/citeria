@@ -1,0 +1,35 @@
+@use 'breakpoints' as bp;
+
+.demo-banner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-12) var(--page-gutter);
+  background: var(--color-info-soft);
+  color: var(--color-text);
+
+  @include bp.up(960px) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.demo-banner__icon {
+  color: var(--color-info);
+}
+
+.demo-banner__text {
+  margin: 0;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-relaxed);
+}
+
+.demo-banner__action {
+  grid-column: 2;
+  justify-self: start;
+
+  @include bp.up(960px) {
+    grid-column: auto;
+  }
+}

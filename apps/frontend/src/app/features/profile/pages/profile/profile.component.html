@@ -168,7 +168,13 @@
       <header class="panel-heading">
         <h2 id="password-title">Password &amp; sign-in</h2>
         @if (!hasPassword()) {
-          <p>You sign in with Google. Set a password to also sign in with your email.</p>
+          <p>
+            @if (user().isDemo) {
+              Demo accounts work without a password. Setting one is optional.
+            } @else {
+              You sign in with Google. Set a password to also sign in with your email.
+            }
+          </p>
         }
       </header>
       <form [formRoot]="passwordForm" class="profile-form">

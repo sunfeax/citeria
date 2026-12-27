@@ -5,6 +5,9 @@
     <app-header />
   }
   <main id="main-content" tabindex="-1">
+    @if (sessionStore.user()?.isDemo) {
+      <app-demo-banner />
+    }
     <router-outlet />
   </main>
   @if (!sessionStore.user()) {

@@ -108,6 +108,14 @@ mat-form-field {
   font-weight: var(--font-weight-semibold);
 }
 
+.register-form__note {
+  margin: var(--space-12) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-relaxed);
+  text-align: center;
+}
+
 .type-toggle {
   @include choice-toggle.styles;
   width: 100%;
