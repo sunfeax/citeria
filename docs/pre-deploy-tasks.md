@@ -81,8 +81,9 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 - [x] Set `baseUrl` in `environment.prod.ts` to `/api`.
 - [x] Production compose without Adminer and with no open backend or database ports: `compose.prod.yaml`.
 - [ ] Start it on the VPS by [DEPLOY.md](DEPLOY.md).
-- [ ] DNS record for `citeria.sunfeax.com` in Cloudflare.
-- [x] Reverse proxy (Caddy): HTTPS, `/api` to the backend, `X-Forwarded-For`, and static frontend with fallback to `index.html`.
+- [ ] Add the domain to the shared Caddy on the server, which provides HTTPS for all projects.
+- [x] DNS record for `citeria.sunfeax.com` in Cloudflare.
+- [x] Reverse proxy (Caddy inside `citeria-web`): `/api` to the backend, `X-Forwarded-For`, and static frontend with fallback to `index.html`.
 - [ ] New production secrets, never the values from `.example.env`: `APP_JWT_SECRET`, database password, `GOOGLE_CLIENT_ID`.
 - [x] CI on push: lint and build the frontend, test the backend, build both images.
 - [ ] Google: sign-in works locally with the real Client ID. Left: production origin in Google Cloud Console, OAuth app moved from Testing to Production.

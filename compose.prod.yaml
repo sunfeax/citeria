@@ -1,7 +1,7 @@
 name: citeria-prod
 
 services:
-  db:
+  citeria-db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -16,12 +16,12 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  backend:
+  citeria-backend:
     build: ./apps/backend
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: demo
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:?}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://citeria-db:5432/${POSTGRES_DB:?}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:?}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?}
       APP_JWT_SECRET: ${APP_JWT_SECRET:?}
@@ -36,28 +36,24 @@ services:
       start_interval: 3s
       retries: 3
     depends_on:
-      db:
+      citeria-db:
         condition: service_healthy
 
-  web:
+  citeria-web:
     build:
       context: .
       dockerfile: apps/frontend/Dockerfile
     restart: unless-stopped
-    environment:
-      SITE_DOMAIN: ${SITE_DOMAIN:?}
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - caddy_data:/data
-      - caddy_config:/config
     depends_on:
-      backend:
+      citeria-backend:
         condition: service_healthy
+    networks:
+      - default
+      - web
+
+networks:
+  web:
+    external: true
 
 volumes:
   postgres_data:
-  caddy_data:
-  caddy_config:

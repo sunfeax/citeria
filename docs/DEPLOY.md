@@ -1,16 +1,19 @@
 # Deployment
 
-The site runs on one server with Docker Compose. Caddy serves the Angular application, forwards `/api` to the backend and obtains HTTPS certificates by itself. Only ports 80 and 443 are open to the internet.
+The site runs on a server shared with other projects. One Caddy container on that server owns ports 80 and 443, obtains the HTTPS certificates and forwards each domain to its project over the Docker network `web`. Citeria publishes no ports of its own.
 
 ```
-browser → Caddy (web) ─┬─ static files
-                       └─ /api → backend → PostgreSQL
+browser → shared Caddy ─┬─ citeria.sunfeax.com → citeria-web ─┬─ static files
+        (server)        │                                     └─ /api → citeria-backend → citeria-db
+                        └─ other domains → other projects
 ```
+
+The configuration of the shared Caddy lives on the server, not in this repository.
 
 | File | Purpose |
 |---|---|
-| `compose.prod.yaml` | Production services: `web`, `backend`, `db` |
-| `deploy/Caddyfile` | HTTPS, routing, caching and security headers |
+| `compose.prod.yaml` | Production services: `citeria-web`, `citeria-backend`, `citeria-db` |
+| `deploy/Caddyfile` | The Caddy inside `citeria-web`: static files, `/api`, caching and security headers |
 | `.example.prod.env` | Variables to fill in on the server |
 
 The backend runs with the `demo` profile: a fictional catalog, personal demo accounts and deletion of visitor accounts after 24 hours. See [API.md](API.md#fictional-accounts-and-automatic-replies).
@@ -18,11 +21,11 @@ The backend runs with the `demo` profile: a fictional catalog, personal demo acc
 ## Requirements
 
 - A Linux server with a public IP address, Docker and the Compose plugin. The images are built on the server, so plan for at least 2 GB of memory plus swap.
-- Ports 22, 80 and 443 open in the firewall.
+- A shared Caddy with ports 80 and 443, attached to the external Docker network `web`.
 
 ## First deployment
 
-1. In Cloudflare, add an `A` record for `citeria` with the server address. Set it to **DNS only** for the first start, so that Caddy can obtain its certificate directly.
+1. In Cloudflare, add an `A` record for `citeria` with the server address. Set it to **DNS only**, so that Caddy can obtain its certificate directly.
 
 2. In Google Cloud Console, open the OAuth client, add `https://citeria.sunfeax.com` to **Authorized JavaScript origins**, and publish the app so that it leaves the Testing state.
 
@@ -49,9 +52,22 @@ The backend runs with the `demo` profile: a fictional catalog, personal demo acc
    docker compose -f compose.prod.yaml up -d --build --wait
    ```
 
-6. Open `https://citeria.sunfeax.com` and go through the check below.
+6. Add the site to the Caddyfile of the shared Caddy:
 
-To use the Cloudflare proxy, set the SSL/TLS mode to **Full (strict)** and then switch the record to **Proxied**. The Caddyfile already trusts the Cloudflare address ranges, so rate limits keep counting real visitors.
+   ```
+   citeria.sunfeax.com {
+   	reverse_proxy citeria-web:80
+   }
+   ```
+
+   Check and apply it without interrupting the other sites. Replace `<caddy>` with the container name from `docker ps`:
+
+   ```bash
+   docker exec <caddy> caddy validate --config /etc/caddy/Caddyfile
+   docker exec <caddy> caddy reload --config /etc/caddy/Caddyfile
+   ```
+
+7. Open `https://citeria.sunfeax.com` and go through the check below.
 
 ## Check after a deployment
 
@@ -76,7 +92,7 @@ Database migrations run when the backend starts. The site is unavailable for abo
 
 ```bash
 docker compose -f compose.prod.yaml ps
-docker compose -f compose.prod.yaml logs -f backend
+docker compose -f compose.prod.yaml logs -f citeria-backend
 ```
 
 ## Backups

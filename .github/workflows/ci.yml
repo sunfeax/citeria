@@ -70,4 +70,4 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker build -t citeria-backend apps/backend
       - run: docker build -t citeria-web -f apps/frontend/Dockerfile .
-      - run: docker run --rm -e SITE_DOMAIN=localhost citeria-web caddy validate --config /etc/caddy/Caddyfile
+      - run: docker run --rm citeria-web caddy validate --config /etc/caddy/Caddyfile
