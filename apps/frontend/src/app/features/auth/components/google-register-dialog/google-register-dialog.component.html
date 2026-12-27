@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>Create your account</h2>
+
+<form [formRoot]="registerForm">
+  <mat-dialog-content>
+    <div class="google-register">
+      <p class="google-register__text">{{ data.message }} How will you use Citeria?</p>
+
+      <mat-button-toggle-group
+        class="google-register__type"
+        [formField]="registerForm.type"
+        hideSingleSelectionIndicator
+        aria-label="Account type"
+        aria-describedby="google-register-description"
+      >
+        <mat-button-toggle [value]="UserType.CLIENT">I'm a client</mat-button-toggle>
+        <mat-button-toggle [value]="UserType.SPECIALIST">
+          I'm a specialist
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+
+      <p
+        id="google-register-description"
+        class="google-register__text"
+        aria-live="polite"
+      >
+        {{ typeDescription() }}
+      </p>
+      <p class="google-register__note">
+        You can't change the account type later. Citeria is a demo project: every account
+        and its data are deleted after {{ accountLifetimeHours }} hours.
+      </p>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button
+      matButton="text"
+      type="button"
+      [matDialogClose]="undefined"
+      [disabled]="registerForm().submitting()"
+    >
+      Cancel
+    </button>
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="registerForm().invalid() || registerForm().submitting()"
+    >
+      @if (registerForm().submitting()) {
+        <mat-progress-spinner mode="indeterminate" diameter="20" />
+      }
+      Get started
+    </button>
+  </mat-dialog-actions>
+</form>

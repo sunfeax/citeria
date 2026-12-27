@@ -102,7 +102,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         question: 'Can I sign in with Google?',
         answer:
-          'Yes. If your Google email matches an existing account, you are signed in to that account.',
+          'Yes. If your Google email matches an existing account, you are signed in to that account. Otherwise you choose between a client and a specialist account first, and the account is created only after you confirm.',
       },
       {
         question: 'How do I change my details or photo?',

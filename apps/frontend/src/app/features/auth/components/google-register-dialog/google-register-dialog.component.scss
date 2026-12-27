@@ -1,0 +1,32 @@
+@use 'choice-toggle';
+
+.google-register {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.google-register__type {
+  @include choice-toggle.styles;
+  width: 100%;
+
+  mat-button-toggle {
+    flex: 1;
+  }
+}
+
+.google-register__text,
+.google-register__note {
+  margin: 0;
+  line-height: var(--line-height-relaxed);
+}
+
+.google-register__text {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-14);
+  overflow-wrap: anywhere;
+}
+
+.google-register__note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-12);
+}

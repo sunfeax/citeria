@@ -8,7 +8,7 @@ import {
   SKIP_REFRESH,
 } from '../../../core/config/http-context';
 import { DemoLoginRequest } from '../models/demo-login';
-import { GoogleLoginRequest } from '../models/google-login';
+import { GoogleLoginRequest, GoogleRegisterRequest } from '../models/google-login';
 import { LoginRequest, LoginResponse } from '../models/login';
 import { RefreshResponse } from '../models/refresh';
 import { RegisterRequest, RegisterResponse } from '../models/register';
@@ -32,6 +32,17 @@ export class AuthHttpService {
       withCredentials: true,
       context: new HttpContext().set(IS_PUBLIC_ENDPOINT, true).set(SKIP_REFRESH, true),
     });
+  }
+
+  registerWithGoogle(payload: GoogleRegisterRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(
+      `${environment.baseUrl}/auth/google/register`,
+      payload,
+      {
+        withCredentials: true,
+        context: new HttpContext().set(IS_PUBLIC_ENDPOINT, true).set(SKIP_REFRESH, true),
+      },
+    );
   }
 
   loginAsDemo(payload: DemoLoginRequest): Observable<LoginResponse> {

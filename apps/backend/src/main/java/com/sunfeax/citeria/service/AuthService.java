@@ -1,5 +1,7 @@
 package com.sunfeax.citeria.service;
 
+import java.util.Optional;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -11,11 +13,13 @@ import com.sunfeax.citeria.dto.auth.LoginRequestDto;
 import com.sunfeax.citeria.dto.auth.AuthResponseDto;
 import com.sunfeax.citeria.dto.auth.DemoLoginRequestDto;
 import com.sunfeax.citeria.dto.auth.GoogleLoginRequestDto;
+import com.sunfeax.citeria.dto.auth.GoogleRegisterRequestDto;
 import com.sunfeax.citeria.dto.auth.RegisterRequestDto;
 import com.sunfeax.citeria.dto.user.UserResponseDto;
 import com.sunfeax.citeria.entity.RefreshTokenEntity;
 import com.sunfeax.citeria.entity.UserEntity;
 import com.sunfeax.citeria.enums.UserType;
+import com.sunfeax.citeria.exception.GoogleRegistrationRequiredException;
 import com.sunfeax.citeria.exception.UnauthorizedException;
 import com.sunfeax.citeria.mapper.UserMapper;
 import com.sunfeax.citeria.normalizer.UserFieldNormalizer;
@@ -64,19 +68,18 @@ public class AuthService {
 
     @Transactional
     public AuthSessionDto loginWithGoogle(GoogleLoginRequestDto request) {
-        GoogleProfile profile = googleIdTokenVerifier.verify(request.credential());
-        if (!profile.emailVerified() || profile.email() == null) {
-            throw new UnauthorizedException("Google account email is not verified.");
-        }
+        GoogleProfile profile = verifyGoogleProfile(request.credential());
+        UserEntity user = findGoogleUser(profile)
+            .orElseThrow(() -> new GoogleRegistrationRequiredException(profile.email()));
 
-        UserEntity user = userRepository.findByGoogleId(profile.subject())
-            .or(() -> userRepository.findByEmail(userFieldNormalizer.normalizeEmail(profile.email()))
-                .map(existing -> linkGoogleAccount(existing, profile.subject())))
+        return createSession(user);
+    }
+
+    @Transactional
+    public AuthSessionDto registerWithGoogle(GoogleRegisterRequestDto request) {
+        GoogleProfile profile = verifyGoogleProfile(request.credential());
+        UserEntity user = findGoogleUser(profile)
             .orElseGet(() -> userRepository.save(createGoogleUser(profile, request.type())));
-
-        if (!user.isActive()) {
-            throw new UnauthorizedException("User is deactivated");
-        }
 
         return createSession(user);
     }
@@ -136,6 +139,25 @@ public class AuthService {
         return new AuthSessionDto(response, refreshToken);
     }
 
+    private GoogleProfile verifyGoogleProfile(String credential) {
+        GoogleProfile profile = googleIdTokenVerifier.verify(credential);
+        if (!profile.emailVerified() || profile.email() == null) {
+            throw new UnauthorizedException("Google account email is not verified.");
+        }
+        return profile;
+    }
+
+    private Optional<UserEntity> findGoogleUser(GoogleProfile profile) {
+        Optional<UserEntity> user = userRepository.findByGoogleId(profile.subject())
+            .or(() -> userRepository.findByEmail(userFieldNormalizer.normalizeEmail(profile.email()))
+                .map(existing -> linkGoogleAccount(existing, profile.subject())));
+
+        if (user.isPresent() && !user.get().isActive()) {
+            throw new UnauthorizedException("User is deactivated");
+        }
+        return user;
+    }
+
     private UserEntity linkGoogleAccount(UserEntity user, String googleId) {
         if (user.getGoogleId() != null && !user.getGoogleId().equals(googleId)) {
             throw new UnauthorizedException("This email is linked to another Google account.");
@@ -157,7 +179,7 @@ public class AuthService {
         user.setFirstName(truncate(userFieldNormalizer.normalizeName(firstName)));
         user.setLastName(truncate(userFieldNormalizer.normalizeName(lastName)));
         user.setGoogleId(profile.subject());
-        user.setType(type == null ? UserType.CLIENT : type);
+        user.setType(type);
 
         return user;
     }

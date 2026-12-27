@@ -21,7 +21,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 | Bookings page | One list with status and date filters for both roles; no Upcoming/Past tabs and no week board in version 1 |
 | Specialist profile | Optional "About" text |
 | Payment | Demo payment in version 1, clearly labeled; Stripe sandbox after launch |
-| Google registration | The Google button creates the account at once, with the type chosen on the register page; from the login page a new user becomes a client |
+| Google registration | Two steps on login and register: Google first, then a dialog with the account type. The account is created only after confirmation |
 | Password reset | After launch: inside the backend, by email; no separate service |
 | Notifications | After launch: email for booking events; no email for chat messages |
 | Chat | After launch: WebSocket; a conversation opens after the first booking request |
@@ -114,10 +114,13 @@ Out of scope: attachments, group chats, typing indicators, email notifications.
 
 ## 9. Google registration
 
-- [x] The Google button works on login and registration, checked with a real account. A known user signs in; a new user gets an account at once.
-- [x] On the register page the account type comes from the form. A new user who starts from the login page becomes a client.
+Done before launch.
 
-Dropped: a separate completion form before the account is created. It is worth another look only if people end up with the wrong account type.
+- [x] `POST /auth/google` signs in known users only. For a new user it answers "registration required" and creates nothing.
+- [x] `POST /auth/google/register` verifies the credential again and creates the account with the chosen type.
+- [x] Dialog after the Google button for new users: account type, what comes next, and an explicit "Get started". Closing it leaves nothing in the database. On the register page the type is preselected.
+- [x] A client continues to the catalog or the page they came from; a specialist goes to My services to add services and working hours.
+- [x] Remove the implicit `CLIENT` account creation.
 
 ## 10. Password reset and email notifications
 

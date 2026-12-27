@@ -33,6 +33,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         "/api/auth/login",
         "/api/auth/register",
         "/api/auth/google",
+        "/api/auth/google/register",
         "/api/auth/demo",
         "/api/auth/demo/switch"
     );

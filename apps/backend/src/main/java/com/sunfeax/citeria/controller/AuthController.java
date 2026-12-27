@@ -18,6 +18,7 @@ import com.sunfeax.citeria.dto.auth.LoginRequestDto;
 import com.sunfeax.citeria.dto.auth.AuthResponseDto;
 import com.sunfeax.citeria.dto.auth.DemoLoginRequestDto;
 import com.sunfeax.citeria.dto.auth.GoogleLoginRequestDto;
+import com.sunfeax.citeria.dto.auth.GoogleRegisterRequestDto;
 import com.sunfeax.citeria.dto.auth.RegisterRequestDto;
 import com.sunfeax.citeria.dto.auth.TokenResponseDto;
 import com.sunfeax.citeria.exception.UnauthorizedException;
@@ -72,6 +73,16 @@ public class AuthController {
         AuthSessionDto session = authService.loginWithGoogle(request);
         addRefreshCookie(response, session.refreshToken());
         return ResponseEntity.ok(session.response());
+    }
+
+    @PostMapping("/google/register")
+    public ResponseEntity<AuthResponseDto> registerWithGoogle(
+        @Valid @RequestBody GoogleRegisterRequestDto request,
+        HttpServletResponse response
+    ) {
+        AuthSessionDto session = authService.registerWithGoogle(request);
+        addRefreshCookie(response, session.refreshToken());
+        return ResponseEntity.status(HttpStatus.CREATED).body(session.response());
     }
 
     @PostMapping("/demo")

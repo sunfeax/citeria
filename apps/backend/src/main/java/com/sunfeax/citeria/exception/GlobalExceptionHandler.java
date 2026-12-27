@@ -186,6 +186,17 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(GoogleRegistrationRequiredException.class)
+    public ProblemDetail handleGoogleRegistrationRequired(GoogleRegistrationRequiredException ex) {
+        return createDetail(
+            HttpStatus.NOT_FOUND,
+            "GOOGLE_REGISTRATION_REQUIRED",
+            "Registration Required",
+            ex.getMessage(),
+            EMPTY_ERRORS
+        );
+    }
+
     @ExceptionHandler(FeatureUnavailableException.class)
     public ProblemDetail handleFeatureUnavailable(FeatureUnavailableException ex) {
         return createDetail(

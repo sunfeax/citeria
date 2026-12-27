@@ -16,7 +16,7 @@ import { AppError } from '../../../shared/models/app-error';
 import { homePath } from '../../../shared/util/auth-return-url';
 import { publicRoutePaths, routePaths } from '../../../shared/util/route-paths';
 import { DemoLoginRequest } from '../models/demo-login';
-import { GoogleLoginRequest } from '../models/google-login';
+import { GoogleLoginRequest, GoogleRegisterRequest } from '../models/google-login';
 import { LoginRequest, LoginResponse } from '../models/login';
 import { RefreshResponse } from '../models/refresh';
 import { RegisterRequest, RegisterResponse } from '../models/register';
@@ -62,6 +62,12 @@ export class AuthService {
   loginWithGoogle(payload: GoogleLoginRequest): Observable<LoginResponse> {
     return this.authHttpService
       .loginWithGoogle(payload)
+      .pipe(tap(response => this.startSession(response)));
+  }
+
+  registerWithGoogle(payload: GoogleRegisterRequest): Observable<LoginResponse> {
+    return this.authHttpService
+      .registerWithGoogle(payload)
       .pipe(tap(response => this.startSession(response)));
   }
 

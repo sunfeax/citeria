@@ -11,13 +11,18 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { filter, finalize } from 'rxjs';
+import { AppError } from '../../../../shared/models/app-error';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
+import { GoogleRegisterDialogData } from '../../models/google-login';
+import { User } from '../../models/user';
 import { UserType } from '../../models/user-type';
 import { AuthService } from '../../services/auth.service';
 import { GoogleIdentityService } from '../../services/google-identity.service';
+import { GoogleRegisterDialogComponent } from '../google-register-dialog/google-register-dialog.component';
 
 const MAX_BUTTON_WIDTH = 400;
 
@@ -33,7 +38,10 @@ export class GoogleSignInComponent {
   private readonly authService = inject(AuthService);
   private readonly snackbarService = inject(SnackbarService);
   private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
+  private readonly matDialog = inject(MatDialog);
+  private readonly returnUrl = authReturnUrl(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'),
+  );
 
   /** INPUTS */
   readonly type = input<UserType | null>(null);
@@ -76,17 +84,40 @@ export class GoogleSignInComponent {
     this.isLoading.set(true);
 
     this.authService
-      .loginWithGoogle({ credential, type: this.type() ?? undefined })
+      .loginWithGoogle({ credential })
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: ({ user }) => {
-          const returnUrl = authReturnUrl(
-            this.route.snapshot.queryParamMap.get('returnUrl'),
-          );
-          void this.router.navigateByUrl(returnUrl ?? homePath(user.type));
+        next: ({ user }) => this.openStartPage(this.returnUrl ?? homePath(user.type)),
+        error: err => {
+          if (err instanceof AppError && err.code === 'GOOGLE_REGISTRATION_REQUIRED') {
+            this.openRegisterDialog(credential, err.message);
+          } else {
+            this.snackbarService.requestError(err, 'Unable to sign in with Google.');
+          }
         },
-        error: err =>
-          this.snackbarService.requestError(err, 'Unable to sign in with Google.'),
       });
+  }
+
+  private openRegisterDialog(credential: string, message: string): void {
+    this.matDialog
+      .open<GoogleRegisterDialogComponent, GoogleRegisterDialogData, User>(
+        GoogleRegisterDialogComponent,
+        {
+          data: { credential, message, type: this.type() },
+          width: 'min(36rem, calc(100vw - 2rem))',
+        },
+      )
+      .afterClosed()
+      .pipe(filter(user => user !== undefined))
+      .subscribe(({ type }) => {
+        const home = homePath(type);
+        this.openStartPage(
+          type === UserType.SPECIALIST ? home : (this.returnUrl ?? home),
+        );
+      });
+  }
+
+  private openStartPage(url: string): void {
+    void this.router.navigateByUrl(url);
   }
 }

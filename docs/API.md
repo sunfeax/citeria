@@ -14,11 +14,11 @@ JWT access token (15 min) in the `Authorization` header, plus an httpOnly refres
 Authorization: Bearer <accessToken>
 ```
 
-All endpoints require a valid access token **except** the authentication endpoints (`POST /api/auth/register`, `/login`, `/google`, `/demo`, `/refresh`, `/logout`) and public reads: `GET /api/offerings`, `/api/offerings/{id}`, `/api/offerings/{id}/slots`, `/api/specialist-detail/{id}` and `/api/users/{id}/avatar`.
+All endpoints require a valid access token **except** the authentication endpoints (`POST /api/auth/register`, `/login`, `/google`, `/google/register`, `/demo`, `/refresh`, `/logout`) and public reads: `GET /api/offerings`, `/api/offerings/{id}`, `/api/offerings/{id}/slots`, `/api/specialist-detail/{id}` and `/api/users/{id}/avatar`.
 
-- `register`, `login`, `google`, `demo` and `demo/switch` return `accessToken` + set the `refresh_token` cookie.
+- `register`, `login`, `google`, `google/register`, `demo` and `demo/switch` return `accessToken` + set the `refresh_token` cookie.
 - When the access token expires, call `POST /api/auth/refresh` (sends the cookie) to get a new one.
-- `login`, `register`, `google`, `demo` and `demo/switch` share a limit of **10 requests/min per IP** (`429 Too Many Requests` otherwise).
+- `login`, `register`, `google`, `google/register`, `demo` and `demo/switch` share a limit of **10 requests/min per IP** (`429 Too Many Requests` otherwise).
 
 ### User roles & types
 - **role:** `USER` | `ADMIN` (set internally; `ADMIN` only via DB).
@@ -40,7 +40,7 @@ All endpoints require a valid access token **except** the authentication endpoin
 }
 ```
 
-Common codes: `VALIDATION_ERROR` (400), `INVALID_REQUEST_BODY` (400), `AUTHENTICATION_FAILED`/`UNAUTHORIZED` (401), `FORBIDDEN` (403), `RESOURCE_NOT_FOUND` (404), `SLOT_ALREADY_BOOKED`/`CONFLICT` (409), `RATE_LIMITED` (429), `FEATURE_UNAVAILABLE` (503).
+Common codes: `VALIDATION_ERROR` (400), `INVALID_REQUEST_BODY` (400), `AUTHENTICATION_FAILED`/`UNAUTHORIZED` (401), `FORBIDDEN` (403), `RESOURCE_NOT_FOUND` (404), `SLOT_ALREADY_BOOKED`/`CONFLICT` (409), `RATE_LIMITED` (429), `FEATURE_UNAVAILABLE` (503), `GOOGLE_REGISTRATION_REQUIRED` (404).
 
 ### Seed accounts (dev profile)
 Password for these accounts: **`Password1!`** — `admin@citeria.test` (ADMIN), `anna@citeria.test` / `boris@citeria.test` (SPECIALIST), `clara@citeria.test` / `dan@citeria.test` (CLIENT). The `demo` profile has no accounts with a password: visitors use `POST /api/auth/demo` or sign up.
@@ -112,6 +112,7 @@ Requesting a page beyond the end returns `200` with an empty `content` array (no
 | POST | `/register` | Create an account; returns token + sets refresh cookie |
 | POST | `/login` | Authenticate; returns token + sets refresh cookie |
 | POST | `/google` | Sign in with a Google ID token; returns token + sets refresh cookie |
+| POST | `/google/register` | Create an account from a Google ID token; returns token + sets refresh cookie |
 | POST | `/demo` | Create a temporary demo account; returns token + sets refresh cookie |
 | POST | `/demo/switch` | Switch the demo account to its other role (requires a token) |
 | POST | `/refresh` | Issue a new access token from the refresh cookie |
@@ -154,14 +155,28 @@ Content-Type: application/json
 POST /api/auth/google
 Content-Type: application/json
 
-{ "credential": "<Google ID token>", "type": "SPECIALIST" }
+{ "credential": "<Google ID token>" }
 ```
 `credential` is the ID token from Google Identity Services. The backend verifies its signature, issuer,
 audience (`GOOGLE_CLIENT_ID`) and that the email is verified. The user is matched by Google account
-first, then by email (the Google account gets linked to the existing user); otherwise a new user is
-created with `type` from the request (`CLIENT` by default) and no password. Response is the same as
-login. Errors: `401` for an invalid token, an unverified email, a deactivated user or an email already
-linked to another Google account; `503 FEATURE_UNAVAILABLE` when `GOOGLE_CLIENT_ID` is not set.
+first, then by email (the Google account gets linked to the existing user). Response is the same as
+login. When there is no such user, nothing is created and the response is
+`404 GOOGLE_REGISTRATION_REQUIRED`: ask for the account type and call the next endpoint.
+
+**Google registration**
+```http
+POST /api/auth/google/register
+Content-Type: application/json
+
+{ "credential": "<the same Google ID token>", "type": "SPECIALIST" }
+```
+Verifies the credential again and creates a user with the name and email from it and no password.
+`type` is required. Response `201`, same body as login. If the user already exists, signs them in and
+ignores `type`.
+
+Errors of both: `401` for an invalid or expired token, an unverified email, a deactivated user or an
+email already linked to another Google account; `503 FEATURE_UNAVAILABLE` when `GOOGLE_CLIENT_ID` is
+not set.
 
 **Demo**
 ```http

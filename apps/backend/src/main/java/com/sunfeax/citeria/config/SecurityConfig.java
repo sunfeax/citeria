@@ -46,6 +46,7 @@ public class SecurityConfig {
                     "/api/auth/login",
                     "/api/auth/register",
                     "/api/auth/google",
+                    "/api/auth/google/register",
                     "/api/auth/demo",
                     "/api/auth/refresh",
                     "/api/auth/logout"
