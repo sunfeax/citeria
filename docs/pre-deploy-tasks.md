@@ -65,14 +65,14 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 
 - [ ] Run production without the `dev` profile. `compose.yaml` defaults to `dev`, which loads test accounts with known passwords.
 - [ ] Production demo seed, with a periodic reset so visitors do not pile up data.
-- [ ] Set `app.jwt.refreshCookieSecure=true`.
-- [ ] Set `app.cors.allowed-origin` for the production origin, or remove CORS there since the API is same-origin.
-- [ ] Remove `/h2-console/**` from the `permitAll` list. H2 is not used.
-- [ ] Close Swagger in production.
-- [ ] Rate limit `POST /auth/google` together with login and registration.
-- [ ] Remove the default datasource username from `application.properties`.
-- [ ] Fix `EXPOSE 8080` in the backend Dockerfile. The app listens on `8082`.
-- [ ] Set `APP_BOOKING_ZONE`. It defaults to `UTC`.
+- [x] Set `app.jwt.refreshCookieSecure=true`.
+- [x] Set `app.cors.allowed-origin` for the production origin, or remove CORS there since the API is same-origin.
+- [x] Remove `/h2-console/**` from the `permitAll` list. H2 is not used.
+- [x] Close Swagger in production.
+- [x] Rate limit `POST /auth/google` together with login and registration.
+- [x] Remove the default datasource username from `application.properties`.
+- [x] Fix `EXPOSE 8080` in the backend Dockerfile. The app listens on `8082`.
+- [x] Set the booking zone: `Europe/Madrid` by default, `APP_BOOKING_ZONE` overrides it.
 
 ## 6. Deploy
 

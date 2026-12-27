@@ -29,7 +29,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class RateLimitFilter extends OncePerRequestFilter {
 
-    private static final Set<String> AUTH_PATHS = Set.of("/api/auth/login", "/api/auth/register");
+    private static final Set<String> AUTH_PATHS = Set.of(
+        "/api/auth/login",
+        "/api/auth/register",
+        "/api/auth/google"
+    );
     private static final List<String> PUBLIC_READ_PREFIXES = List.of("/api/offerings", "/api/specialist-detail");
 
     private final ObjectMapper objectMapper;

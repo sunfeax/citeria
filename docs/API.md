@@ -4,7 +4,7 @@ Booking platform API: specialists publish services and working hours, clients se
 
 - **Base URL:** `http://localhost:8082`
 - **Format:** JSON (`Content-Type: application/json`)
-- **Interactive docs:** `http://localhost:8082/swagger-ui.html`
+- **Interactive docs:** `http://localhost:8082/swagger-ui.html` (`dev` profile only)
 
 ## Authentication
 
@@ -18,7 +18,7 @@ All endpoints require a valid access token **except** the authentication endpoin
 
 - `register` / `login` return `accessToken` + set the `refresh_token` cookie.
 - When the access token expires, call `POST /api/auth/refresh` (sends the cookie) to get a new one.
-- `login` / `register` are rate-limited to **10 requests/min per IP** (`429 Too Many Requests` otherwise).
+- `login`, `register` and `google` share a limit of **10 requests/min per IP** (`429 Too Many Requests` otherwise).
 
 ### User roles & types
 - **role:** `USER` | `ADMIN` (set internally; `ADMIN` only via DB).
@@ -271,10 +271,10 @@ Response `200`:
   "about": "Ten years of experience…", "avatarVersion": 1762790400000, "isActive": true,
   "offerings": [ { "id": "aaaa...1", "name": "Consultation", "durationMinutes": 60, "priceAmount": 60.00, "currency": "EUR", "isActive": true } ],
   "workingHours": [ { "id": "…", "dayOfWeek": "MONDAY", "startTime": "09:00", "endTime": "17:00", "isActive": true } ],
-  "timeZone": "UTC"
+  "timeZone": "Europe/Madrid"
 }
 ```
-`timeZone` is the booking zone (`APP_BOOKING_ZONE`): working hours and slot days are in this zone.
+`timeZone` is the booking zone (`APP_BOOKING_ZONE`, `Europe/Madrid` by default): working hours and slot days are in this zone.
 
 ---
 
@@ -387,7 +387,7 @@ Response `201`:
   "offeringId": "aaaa...1", "offeringName": "Consultation",
   "specialistId": "2222...", "specialistName": "Anna Specialist",
   "startTime": "2026-09-01T10:00:00Z", "endTime": "2026-09-01T11:00:00Z",
-  "status": "PENDING", "priceAmount": 60.00, "paymentDeadline": null, "timeZone": "UTC"
+  "status": "PENDING", "priceAmount": 60.00, "paymentDeadline": null, "timeZone": "Europe/Madrid"
 }
 ```
 `timeZone` is the booking zone (`APP_BOOKING_ZONE`): show appointment times and the payment deadline in this zone.
