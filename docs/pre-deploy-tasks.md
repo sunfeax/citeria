@@ -11,6 +11,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 | Hosting | One VPS: Docker Compose, Postgres and a reverse proxy with automatic HTTPS |
 | API domain | Same origin as the frontend, under `/api` |
 | Demo data | The `demo` profile: 20 fictional specialists nobody can sign in to. A visitor gets a personal demo account in one click from the login page, as a client or a specialist, and can switch roles; the fictional side replies by itself. No admin demo |
+| Backups | None: migrations recreate the catalog, and visitor accounts live for 24 hours |
 | Data cleanup | Every visitor account, demo and registered, is deleted after 24 hours; the register page says so |
 | Public catalog | Guests browse active offerings; booking actions require login |
 | Phone | Optional |
@@ -64,7 +65,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 
 ## 5. Backend hardening
 
-- [ ] Run production with `SPRING_PROFILES_ACTIVE=demo`, not `dev`. `compose.yaml` defaults to `dev`, which loads test accounts with known passwords. Done together with the production compose in section 6.
+- [x] Run production with the `demo` profile, not `dev`: set in `compose.prod.yaml`.
 - [x] Production demo seed, with a periodic reset so visitors do not pile up data. The `demo` profile adds the catalog, personal demo accounts, automatic replies and hourly cleanup.
 - [x] Set `app.jwt.refreshCookieSecure=true`.
 - [x] Set `app.cors.allowed-origin` for the production origin, or remove CORS there since the API is same-origin.
@@ -77,12 +78,13 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 
 ## 6. Deploy
 
-- [ ] Set `baseUrl` in `environment.prod.ts` to `/api`. It still points to `api.citeria.com`.
-- [ ] Production compose on the VPS, without Adminer.
-- [ ] Reverse proxy: HTTPS, `/api` to the backend, `X-Forwarded-For`, and static frontend with fallback to `index.html`.
+- [x] Set `baseUrl` in `environment.prod.ts` to `/api`.
+- [x] Production compose without Adminer and with no open backend or database ports: `compose.prod.yaml`.
+- [ ] Start it on the VPS by [DEPLOY.md](DEPLOY.md).
+- [ ] DNS record for `citeria.sunfeax.com` in Cloudflare.
+- [x] Reverse proxy (Caddy): HTTPS, `/api` to the backend, `X-Forwarded-For`, and static frontend with fallback to `index.html`.
 - [ ] New production secrets, never the values from `.example.env`: `APP_JWT_SECRET`, database password, `GOOGLE_CLIENT_ID`.
-- [ ] Scheduled Postgres backups with one tested restore. Avatars live in the database, so they are covered too.
-- [ ] CI: build and lint both apps on push.
+- [x] CI on push: lint and build the frontend, test the backend, build both images.
 - [ ] Google: sign-in works locally with the real Client ID. Left: production origin in Google Cloud Console, OAuth app moved from Testing to Production.
 - [ ] Smoke test in production: both demo buttons and the role switch, register, log in, browse, book, pay, cancel, upload an avatar, sign in with Google.
 - [ ] README: add the link to the live site. Screenshots, stack and setup are done.

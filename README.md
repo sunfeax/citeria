@@ -49,7 +49,7 @@ Payments are simulated and no money is charged. When the app runs with the `demo
 | Backend | Java 21, Spring Boot 4, Spring Security, Spring Data JPA, Flyway |
 | Database | PostgreSQL 16 |
 | Sign-in | Short-lived JWT access token and a rotating refresh token in an HttpOnly cookie; Google Identity Services |
-| Local setup | Docker Compose |
+| Infrastructure | Docker Compose, Caddy, GitHub Actions |
 
 ## Run it locally
 
@@ -130,6 +130,7 @@ There are no frontend tests yet.
 |---|---|
 | `apps/frontend` | Angular application, see its [README](apps/frontend/README.md) |
 | `apps/backend` | Spring Boot API |
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Production setup and updates |
 | [`docs/API.md`](docs/API.md) | API contract, seed accounts and demo behavior |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Design system: tokens, components and rules |
 | [`docs/pre-deploy-tasks.md`](docs/pre-deploy-tasks.md) | Project plan and decisions |
