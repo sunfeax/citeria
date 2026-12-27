@@ -1,4 +1,4 @@
-import { authReturnUrl } from '../../../../shared/util/auth-return-url';
+import { authReturnUrl, homePath } from '../../../../shared/util/auth-return-url';
 import {
   afterRenderEffect,
   booleanAttribute,
@@ -79,10 +79,12 @@ export class GoogleSignInComponent {
       .loginWithGoogle({ credential, type: this.type() ?? undefined })
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: () =>
-          this.router.navigateByUrl(
-            authReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')),
-          ),
+        next: ({ user }) => {
+          const returnUrl = authReturnUrl(
+            this.route.snapshot.queryParamMap.get('returnUrl'),
+          );
+          void this.router.navigateByUrl(returnUrl ?? homePath(user.type));
+        },
         error: err =>
           this.snackbarService.requestError(err, 'Unable to sign in with Google.'),
       });

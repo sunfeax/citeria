@@ -1,4 +1,4 @@
-import { authReturnUrl } from '../../../../shared/util/auth-return-url';
+import { authReturnUrl, homePath } from '../../../../shared/util/auth-return-url';
 import { BrandComponent } from '../../../../shared/components/brand/brand.component';
 import { Component, inject, signal } from '@angular/core';
 import {
@@ -125,12 +125,13 @@ export class RegisterComponent {
           this.isConfirmPasswordVisible.set(false);
 
           try {
-            await firstValueFrom(
+            const { user } = await firstValueFrom(
               this.authService.register(getRegisterPayload(this.registerModel())),
             );
-            this.router.navigate([routePaths.login], {
-              queryParams: { returnUrl: this.returnUrl },
-            });
+            const home = homePath(user.type);
+            void this.router.navigateByUrl(
+              user.type === UserType.SPECIALIST ? home : (this.returnUrl ?? home),
+            );
           } catch (err) {
             return handleSubmitError(
               field,

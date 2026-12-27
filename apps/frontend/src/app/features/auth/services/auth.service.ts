@@ -13,6 +13,7 @@ import {
 } from 'rxjs';
 import { TabSyncService } from '../../../core/services/tab-sync.service';
 import { AppError } from '../../../shared/models/app-error';
+import { homePath } from '../../../shared/util/auth-return-url';
 import { publicRoutePaths, routePaths } from '../../../shared/util/route-paths';
 import { GoogleLoginRequest } from '../models/google-login';
 import { LoginRequest, LoginResponse } from '../models/login';
@@ -43,7 +44,7 @@ export class AuthService {
       )
       .subscribe(data => {
         if (data.event === 'login') {
-          this.router.navigateByUrl(routePaths.offerings);
+          this.router.navigateByUrl(homePath(data.user.type));
         } else {
           this.router.navigateByUrl(routePaths.login);
         }
@@ -64,7 +65,9 @@ export class AuthService {
   }
 
   register(payload: RegisterRequest): Observable<RegisterResponse> {
-    return this.authHttpService.register(payload);
+    return this.authHttpService
+      .register(payload)
+      .pipe(tap(response => this.startSession(response)));
   }
 
   refresh(): Observable<RefreshResponse> {

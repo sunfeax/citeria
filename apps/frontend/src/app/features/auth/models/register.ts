@@ -1,5 +1,5 @@
+import { LoginResponse } from './login';
 import { UserType } from './user-type';
-import { User } from './user';
 
 export interface RegisterRequest {
   firstName: string;
@@ -10,4 +10,4 @@ export interface RegisterRequest {
   type: UserType;
 }
 
-export type RegisterResponse = User;
+export type RegisterResponse = LoginResponse;

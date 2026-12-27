@@ -1,4 +1,4 @@
-import { authReturnUrl } from '../../../../shared/util/auth-return-url';
+import { authReturnUrl, homePath } from '../../../../shared/util/auth-return-url';
 import { BrandComponent } from '../../../../shared/components/brand/brand.component';
 import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
@@ -79,8 +79,10 @@ export class LoginComponent {
           this.isPasswordVisible.set(false);
 
           try {
-            await firstValueFrom(this.authService.login(this.loginModel()));
-            this.router.navigateByUrl(this.returnUrl);
+            const { user } = await firstValueFrom(
+              this.authService.login(this.loginModel()),
+            );
+            void this.router.navigateByUrl(this.returnUrl ?? homePath(user.type));
           } catch (err) {
             if (err instanceof AppError && err.kind === 'unauthorized') {
               this.snackbarService.error('Invalid email or password.');

@@ -15,7 +15,7 @@ import { routePaths } from '../../util/route-paths';
 })
 export class HeaderComponent {
   private readonly router = inject(Router);
-  protected get returnUrl(): string {
+  protected get returnUrl(): string | null {
     return authReturnUrl(this.router.url);
   }
   protected readonly sessionStore = inject(SessionStore);
