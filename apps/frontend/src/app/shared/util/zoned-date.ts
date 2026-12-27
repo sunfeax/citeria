@@ -54,3 +54,15 @@ export function formatDateKey(
     new Date(`${dateKey}T00:00:00Z`),
   );
 }
+
+export function startOfDayInZone(dateKey: string, timeZone: string): string {
+  const midnightUtc = Date.parse(`${dateKey}T00:00:00Z`);
+  const estimate = midnightUtc - zoneOffset(midnightUtc, timeZone);
+  return new Date(midnightUtc - zoneOffset(estimate, timeZone)).toISOString();
+}
+
+function zoneOffset(time: number, timeZone: string): number {
+  const instant = new Date(time);
+  const local = `${dateKeyInZone(instant, timeZone)}T${timeInZone(instant, timeZone)}:00Z`;
+  return Date.parse(local) - time;
+}

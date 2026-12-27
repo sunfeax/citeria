@@ -79,19 +79,15 @@
                 </p>
                 <p class="booking-card__when">
                   <mat-icon aria-hidden="true">event</mat-icon>
-                  <span>
-                    {{ dayLabel(appointment) }} ·
-                    {{ appointment.startTime | date: 'HH:mm' }}–{{
-                      appointment.endTime | date: 'HH:mm'
-                    }}
-                  </span>
+                  <span>{{ dayLabel(appointment) }} · {{ timeLabel(appointment) }}</span>
                 </p>
               </div>
               @if (
                 appointment.status === 'AWAITING_PAYMENT' && appointment.paymentDeadline
               ) {
                 <p class="booking-card__note">
-                  Pay by {{ appointment.paymentDeadline | date: 'd MMM, HH:mm' }}
+                  Pay by
+                  {{ deadlineLabel(appointment.paymentDeadline, appointment.timeZone) }}
                 </p>
               }
             </div>
@@ -156,6 +152,7 @@
     }
 
     @if (totalElements() > 0) {
+      <p class="bookings__caption">Times are shown in {{ timeZone() }}.</p>
       <mat-paginator
         [length]="totalElements()"
         [pageIndex]="page()"

@@ -387,9 +387,10 @@ Response `201`:
   "offeringId": "aaaa...1", "offeringName": "Consultation",
   "specialistId": "2222...", "specialistName": "Anna Specialist",
   "startTime": "2026-09-01T10:00:00Z", "endTime": "2026-09-01T11:00:00Z",
-  "status": "PENDING", "priceAmount": 60.00, "paymentDeadline": null
+  "status": "PENDING", "priceAmount": 60.00, "paymentDeadline": null, "timeZone": "UTC"
 }
 ```
+`timeZone` is the booking zone (`APP_BOOKING_ZONE`): show appointment times and the payment deadline in this zone.
 
 **Specialist sees pending requests:** `GET /api/appointments?status=PENDING`.
 

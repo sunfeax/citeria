@@ -22,6 +22,7 @@ export interface Appointment {
   status: AppointmentStatus;
   priceAmount: number;
   paymentDeadline: string | null;
+  timeZone: string;
 }
 
 export interface AppointmentCreateRequest {

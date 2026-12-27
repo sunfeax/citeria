@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
+import { CurrencyPipe, formatDate } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -13,17 +13,22 @@ import {
 } from '@angular/material/datepicker';
 import { MatFormField, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
-import { MatInput } from '@angular/material/input';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelect } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
-import { Observable, finalize } from 'rxjs';
+import { Observable, finalize, tap } from 'rxjs';
 import { PageableContent } from '../../../../shared/models/pageable';
 import { DialogService } from '../../../../shared/services/dialog.service';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { provideAppDateAdapter } from '../../../../shared/util/app-date-adapter';
+import {
+  addDays,
+  dateKeyInZone,
+  startOfDayInZone,
+  timeInZone,
+} from '../../../../shared/util/zoned-date';
 import { routePaths } from '../../../../shared/util/route-paths';
 import { UserType } from '../../../auth/models/user-type';
 import { SessionStore } from '../../../auth/session.store';
@@ -60,7 +65,6 @@ const STATUS_VIEW: Record<AppointmentStatus, { label: string; tone: StatusTone }
   selector: 'app-bookings',
   imports: [
     CurrencyPipe,
-    DatePipe,
     FormsModule,
     MatButton,
     MatFormField,
@@ -71,7 +75,6 @@ const STATUS_VIEW: Record<AppointmentStatus, { label: string; tone: StatusTone }
     MatStartDate,
     MatSuffix,
     MatIcon,
-    MatInput,
     MatOption,
     MatPaginator,
     MatProgressBar,
@@ -111,6 +114,7 @@ export class BookingsComponent {
   readonly rangeEnd = signal<Date | null>(null);
   readonly sort = signal(this.sortOptions[0].value);
   readonly busyId = signal<string | null>(null);
+  readonly timeZone = signal(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
   private readonly filters = computed<AppointmentFilters>(() => ({
     status: this.status(),
@@ -135,7 +139,9 @@ export class BookingsComponent {
   private readonly appointmentsRes = rxResource({
     params: () => ({ page: this.page(), size: this.size(), filters: this.filters() }),
     stream: ({ params }) =>
-      this.appointmentService.getList(params.page, params.size, params.filters),
+      this.appointmentService
+        .getList(params.page, params.size, params.filters)
+        .pipe(tap(({ content }) => content[0] && this.timeZone.set(content[0].timeZone))),
   });
 
   private readonly lastPage = linkedSignal<
@@ -174,9 +180,19 @@ export class BookingsComponent {
   }
 
   dayLabel(appointment: Appointment): string {
-    const start = new Date(appointment.startTime);
-    const sameYear = start.getFullYear() === new Date().getFullYear();
-    return formatDate(start, sameYear ? 'EEE, d MMM' : 'EEE, d MMM y', 'en-US');
+    const day = dateKeyInZone(appointment.startTime, appointment.timeZone);
+    const today = dateKeyInZone(new Date(), appointment.timeZone);
+    const isThisYear = day.slice(0, 4) === today.slice(0, 4);
+    return this.formatDay(day, isThisYear ? 'EEE, d MMM' : 'EEE, d MMM y');
+  }
+
+  timeLabel({ startTime, endTime, timeZone }: Appointment): string {
+    return `${timeInZone(startTime, timeZone)}–${timeInZone(endTime, timeZone)}`;
+  }
+
+  deadlineLabel(deadline: string, timeZone: string): string {
+    const day = this.formatDay(dateKeyInZone(deadline, timeZone), 'd MMM');
+    return `${day}, ${timeInZone(deadline, timeZone)}`;
   }
 
   counterparty(appointment: Appointment): string {
@@ -332,15 +348,19 @@ export class BookingsComponent {
   }
 
   private startOfDay(date: Date): string {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate()).toISOString();
+    return startOfDayInZone(this.pickedDay(date), this.timeZone());
   }
 
   private endOfDay(date: Date): string {
-    return new Date(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate() + 1,
-    ).toISOString();
+    return startOfDayInZone(addDays(this.pickedDay(date), 1), this.timeZone());
+  }
+
+  private pickedDay(date: Date): string {
+    return formatDate(date, 'yyyy-MM-dd', 'en-US');
+  }
+
+  private formatDay(dateKey: string, format: string): string {
+    return formatDate(`${dateKey}T00:00:00Z`, format, 'en-US', 'UTC');
   }
 
   private confirmThenPerform(

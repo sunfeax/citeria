@@ -19,5 +19,6 @@ public record AppointmentResponseDto(
     Instant endTime,
     AppointmentStatus status,
     BigDecimal priceAmount,
-    Instant paymentDeadline) {
+    Instant paymentDeadline,
+    String timeZone) {
 }

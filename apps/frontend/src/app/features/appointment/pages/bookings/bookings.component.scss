@@ -215,6 +215,12 @@ mat-progress-bar {
   margin-inline-end: var(--space-8);
 }
 
+.bookings__caption {
+  margin: var(--space-16) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-12);
+}
+
 .bookings__state {
   display: grid;
   justify-items: center;

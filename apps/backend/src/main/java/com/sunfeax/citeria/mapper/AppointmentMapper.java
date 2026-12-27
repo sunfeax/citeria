@@ -2,6 +2,7 @@ package com.sunfeax.citeria.mapper;
 
 import java.time.Duration;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.sunfeax.citeria.dto.appointment.AppointmentPostRequestDto;
@@ -13,6 +14,9 @@ import com.sunfeax.citeria.enums.AppointmentStatus;
 
 @Component
 public class AppointmentMapper {
+
+    @Value("${app.booking.zone:UTC}")
+    private String bookingZone;
 
     public AppointmentResponseDto toResponseDto(AppointmentEntity appointmentEntity) {
         OfferingEntity offering = appointmentEntity.getOffering();
@@ -32,7 +36,8 @@ public class AppointmentMapper {
             appointmentEntity.getEndTime(),
             appointmentEntity.getStatus(),
             appointmentEntity.getPriceAmount(),
-            appointmentEntity.getPaymentDeadline()
+            appointmentEntity.getPaymentDeadline(),
+            bookingZone
         );
     }
 
