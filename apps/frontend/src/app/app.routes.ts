@@ -89,4 +89,18 @@ export const routes: Routes = [
         m => m.RegisterComponent,
       ),
   },
+  {
+    path: '**',
+    component: SidebarLayoutComponent,
+    children: [
+      {
+        path: '',
+        title: 'Page not found — Citeria',
+        loadComponent: () =>
+          import('./features/not-found/pages/not-found/not-found.component').then(
+            m => m.NotFoundComponent,
+          ),
+      },
+    ],
+  },
 ];
