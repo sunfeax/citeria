@@ -7,6 +7,7 @@ import java.util.List;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.Formula;
 
+import com.sunfeax.citeria.enums.AccountKind;
 import com.sunfeax.citeria.enums.UserRole;
 import com.sunfeax.citeria.enums.UserType;
 
@@ -65,6 +66,13 @@ public class UserEntity {
     @Column(name = "type", nullable = false)
     @Enumerated(EnumType.STRING)
     private UserType type = UserType.CLIENT;
+
+    @Column(name = "kind", nullable = false, length = 16)
+    @Enumerated(EnumType.STRING)
+    private AccountKind kind = AccountKind.REGISTERED;
+
+    @Column(name = "demo_group")
+    private UUID demoGroup;
 
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;

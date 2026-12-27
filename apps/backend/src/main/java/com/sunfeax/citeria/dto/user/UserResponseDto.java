@@ -18,5 +18,6 @@ public record UserResponseDto(
     Boolean isActive,
     Instant createdAt,
     Long avatarVersion,
-    boolean hasPassword
+    boolean hasPassword,
+    boolean isDemo
 ) {}

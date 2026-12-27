@@ -29,6 +29,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
 import com.sunfeax.citeria.dto.common.PageResponseDto;
+import com.sunfeax.citeria.enums.AccountKind;
 import com.sunfeax.citeria.util.PageableUtil;
 
 import lombok.RequiredArgsConstructor;
@@ -64,6 +65,7 @@ public class OfferingService {
         specs.add((root, query, cb) -> cb.equal(root.get("isActive"), effectiveActive));
         if (!canViewInactive(specialistId)) {
             specs.add((root, query, cb) -> cb.isTrue(root.get("specialist").get("isActive")));
+            specs.add((root, query, cb) -> cb.notEqual(root.get("specialist").get("kind"), AccountKind.DEMO));
         }
         if (minPrice != null) {
             specs.add((root, query, cb) -> cb.greaterThanOrEqualTo(root.<BigDecimal>get("priceAmount"), minPrice));

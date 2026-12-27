@@ -14,11 +14,11 @@ JWT access token (15 min) in the `Authorization` header, plus an httpOnly refres
 Authorization: Bearer <accessToken>
 ```
 
-All endpoints require a valid access token **except** the authentication endpoints (`POST /api/auth/register`, `/login`, `/google`, `/refresh`, `/logout`) and public reads: `GET /api/offerings`, `/api/offerings/{id}`, `/api/offerings/{id}/slots`, `/api/specialist-detail/{id}` and `/api/users/{id}/avatar`.
+All endpoints require a valid access token **except** the authentication endpoints (`POST /api/auth/register`, `/login`, `/google`, `/demo`, `/refresh`, `/logout`) and public reads: `GET /api/offerings`, `/api/offerings/{id}`, `/api/offerings/{id}/slots`, `/api/specialist-detail/{id}` and `/api/users/{id}/avatar`.
 
-- `register` / `login` return `accessToken` + set the `refresh_token` cookie.
+- `register`, `login`, `google`, `demo` and `demo/switch` return `accessToken` + set the `refresh_token` cookie.
 - When the access token expires, call `POST /api/auth/refresh` (sends the cookie) to get a new one.
-- `login`, `register` and `google` share a limit of **10 requests/min per IP** (`429 Too Many Requests` otherwise).
+- `login`, `register`, `google`, `demo` and `demo/switch` share a limit of **10 requests/min per IP** (`429 Too Many Requests` otherwise).
 
 ### User roles & types
 - **role:** `USER` | `ADMIN` (set internally; `ADMIN` only via DB).
@@ -40,10 +40,15 @@ All endpoints require a valid access token **except** the authentication endpoin
 }
 ```
 
-Common codes: `VALIDATION_ERROR` (400), `INVALID_REQUEST_BODY` (400), `AUTHENTICATION_FAILED`/`UNAUTHORIZED` (401), `FORBIDDEN` (403), `RESOURCE_NOT_FOUND` (404), `SLOT_ALREADY_BOOKED`/`CONFLICT` (409), `RATE_LIMITED` (429).
+Common codes: `VALIDATION_ERROR` (400), `INVALID_REQUEST_BODY` (400), `AUTHENTICATION_FAILED`/`UNAUTHORIZED` (401), `FORBIDDEN` (403), `RESOURCE_NOT_FOUND` (404), `SLOT_ALREADY_BOOKED`/`CONFLICT` (409), `RATE_LIMITED` (429), `FEATURE_UNAVAILABLE` (503).
 
 ### Seed accounts (dev profile)
-Password for all: **`Password1!`** — `admin@citeria.test` (ADMIN), `anna@citeria.test` / `boris@citeria.test` (SPECIALIST), `clara@citeria.test` / `dan@citeria.test` (CLIENT).
+Password for these accounts: **`Password1!`** — `admin@citeria.test` (ADMIN), `anna@citeria.test` / `boris@citeria.test` (SPECIALIST), `clara@citeria.test` / `dan@citeria.test` (CLIENT). The `demo` profile has no accounts with a password: visitors use `POST /api/auth/demo` or sign up.
+
+### Fictional accounts and automatic replies
+The catalog is filled with 20 fictional specialists (`SHOWCASE` accounts). When `app.demo.enabled=true` (`dev` and `demo` profiles), a booking request from any other account to a fictional specialist is accepted about 15 seconds later, or rejected if the time is taken. A request from a fictional client is paid the same way once the specialist accepts it. Bookings between two fictional accounts are left alone.
+
+With the `demo` profile an hourly job deletes every other account older than 24 hours, demo and registered alike, with its bookings, offerings and working hours. The job is off in `dev`.
 
 ---
 
@@ -107,6 +112,8 @@ Requesting a page beyond the end returns `200` with an empty `content` array (no
 | POST | `/register` | Create an account; returns token + sets refresh cookie |
 | POST | `/login` | Authenticate; returns token + sets refresh cookie |
 | POST | `/google` | Sign in with a Google ID token; returns token + sets refresh cookie |
+| POST | `/demo` | Create a temporary demo account; returns token + sets refresh cookie |
+| POST | `/demo/switch` | Switch the demo account to its other role (requires a token) |
 | POST | `/refresh` | Issue a new access token from the refresh cookie |
 | POST | `/logout` | Revoke the refresh token and clear the cookie |
 
@@ -130,7 +137,7 @@ Response `201`:
 {
   "accessToken": "eyJhbGciOi...",
   "tokenType": "Bearer",
-  "user": { "id": "…", "firstName": "Clara", "email": "clara@example.com", "role": "USER", "type": "CLIENT", "isActive": true, "createdAt": "…", "avatarVersion": null, "hasPassword": true }
+  "user": { "id": "…", "firstName": "Clara", "email": "clara@example.com", "role": "USER", "type": "CLIENT", "isActive": true, "createdAt": "…", "avatarVersion": null, "hasPassword": true, "isDemo": false }
 }
 ```
 
@@ -156,6 +163,19 @@ created with `type` from the request (`CLIENT` by default) and no password. Resp
 login. Errors: `401` for an invalid token, an unverified email, a deactivated user or an email already
 linked to another Google account; `503 FEATURE_UNAVAILABLE` when `GOOGLE_CLIENT_ID` is not set.
 
+**Demo**
+```http
+POST /api/auth/demo
+Content-Type: application/json
+
+{ "type": "CLIENT" }
+```
+Creates a new account of the given type with sample bookings; a specialist also gets offerings and
+working hours. Response `201`, same body as login. `POST /api/auth/demo/switch` (no body) signs the
+visitor in to the paired account of the other role, creating it on first use; `403` for a regular
+account. Both return `503 FEATURE_UNAVAILABLE` when demo accounts are disabled or their limit
+(`app.demo.maxAccounts`, 300) is reached. Offerings of demo specialists are not listed in the catalog.
+
 **Refresh** — `POST /api/auth/refresh` (no body; refresh cookie sent automatically). Returns `{ "accessToken": "…", "tokenType": "Bearer" }`.
 
 **Logout** — `POST /api/auth/logout` → `204`.
@@ -169,7 +189,7 @@ linked to another Google account; `503 FEATURE_UNAVAILABLE` when `GOOGLE_CLIENT_
 | GET | `/` | List users (filters: `role`, `type`, `active`, `search`) | ADMIN |
 | GET | `/me` | Current authenticated user | any |
 | GET | `/{id}` | Get user by id | self or ADMIN |
-| PATCH | `/{id}` | Update profile (firstName, lastName, email, phone) | self or ADMIN |
+| PATCH | `/{id}` | Update profile (firstName, lastName, email, phone, about) | self or ADMIN |
 | PATCH | `/{id}/password` | Change password | self only |
 | DELETE | `/{id}` | Deactivate (soft) | self or ADMIN |
 | DELETE | `/{id}/hard` | Hard delete | ADMIN |
@@ -192,7 +212,7 @@ Authorization: Bearer <token>
 For a user without a password (signed up with Google, `hasPassword: false`) `currentPassword` may be
 omitted: the request sets the first password.
 
-Every `UserResponseDto` includes an **`avatarVersion`** number (`null` when the user has no avatar) used to build the avatar URL (see below), and a **`hasPassword`** boolean (`false` for users who signed up with Google and have not set a password yet).
+Every `UserResponseDto` includes an **`avatarVersion`** number (`null` when the user has no avatar) used to build the avatar URL (see below), and a **`hasPassword`** boolean (`false` for users who signed up with Google and have not set a password yet) and an **`isDemo`** boolean (`true` for temporary demo accounts).
 
 ---
 
@@ -267,7 +287,7 @@ GET /api/specialist-detail/22222222-2222-2222-2222-222222222222
 Response `200`:
 ```json
 {
-  "id": "2222...", "firstName": "Anna", "lastName": "Specialist",
+  "id": "2222...", "firstName": "Anna", "lastName": "Weber",
   "about": "Ten years of experience…", "avatarVersion": 1762790400000, "isActive": true,
   "offerings": [ { "id": "aaaa...1", "name": "Consultation", "durationMinutes": 60, "priceAmount": 60.00, "currency": "EUR", "isActive": true } ],
   "workingHours": [ { "id": "…", "dayOfWeek": "MONDAY", "startTime": "09:00", "endTime": "17:00", "isActive": true } ],
@@ -385,7 +405,7 @@ Response `201`:
   "id": "…",
   "clientId": "…", "clientName": "Clara Client", "clientEmail": "clara@citeria.test",
   "offeringId": "aaaa...1", "offeringName": "Consultation",
-  "specialistId": "2222...", "specialistName": "Anna Specialist",
+  "specialistId": "2222...", "specialistName": "Anna Weber",
   "startTime": "2026-09-01T10:00:00Z", "endTime": "2026-09-01T11:00:00Z",
   "status": "PENDING", "priceAmount": 60.00, "paymentDeadline": null, "timeZone": "Europe/Madrid"
 }

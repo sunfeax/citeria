@@ -32,7 +32,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final Set<String> AUTH_PATHS = Set.of(
         "/api/auth/login",
         "/api/auth/register",
-        "/api/auth/google"
+        "/api/auth/google",
+        "/api/auth/demo",
+        "/api/auth/demo/switch"
     );
     private static final List<String> PUBLIC_READ_PREFIXES = List.of("/api/offerings", "/api/specialist-detail");
 

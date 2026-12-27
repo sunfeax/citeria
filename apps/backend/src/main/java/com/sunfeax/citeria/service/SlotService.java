@@ -59,6 +59,11 @@ public class SlotService {
             lastDay = maxDay;
         }
 
+        return findFreeSlots(offering, firstDay, lastDay);
+    }
+
+    List<SlotResponseDto> findFreeSlots(OfferingEntity offering, LocalDate firstDay, LocalDate lastDay) {
+        ZoneId zone = ZoneId.of(bookingZone);
         UserEntity specialist = offering.getSpecialist();
         if (lastDay.isBefore(firstDay) || !offering.isActive() || !specialist.isActive()) {
             return List.of();

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.sunfeax.citeria.dto.auth.AuthSessionDto;
 import com.sunfeax.citeria.dto.auth.LoginRequestDto;
 import com.sunfeax.citeria.dto.auth.AuthResponseDto;
+import com.sunfeax.citeria.dto.auth.DemoLoginRequestDto;
 import com.sunfeax.citeria.dto.auth.GoogleLoginRequestDto;
 import com.sunfeax.citeria.dto.auth.RegisterRequestDto;
 import com.sunfeax.citeria.dto.auth.TokenResponseDto;
@@ -69,6 +70,23 @@ public class AuthController {
         HttpServletResponse response
     ) {
         AuthSessionDto session = authService.loginWithGoogle(request);
+        addRefreshCookie(response, session.refreshToken());
+        return ResponseEntity.ok(session.response());
+    }
+
+    @PostMapping("/demo")
+    public ResponseEntity<AuthResponseDto> loginAsDemo(
+        @Valid @RequestBody DemoLoginRequestDto request,
+        HttpServletResponse response
+    ) {
+        AuthSessionDto session = authService.loginAsDemo(request);
+        addRefreshCookie(response, session.refreshToken());
+        return ResponseEntity.status(HttpStatus.CREATED).body(session.response());
+    }
+
+    @PostMapping("/demo/switch")
+    public ResponseEntity<AuthResponseDto> switchDemoRole(HttpServletResponse response) {
+        AuthSessionDto session = authService.switchDemoRole();
         addRefreshCookie(response, session.refreshToken());
         return ResponseEntity.ok(session.response());
     }

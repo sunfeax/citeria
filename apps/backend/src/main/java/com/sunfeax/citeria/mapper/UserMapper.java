@@ -6,6 +6,7 @@ import com.sunfeax.citeria.dto.auth.RegisterRequestDto;
 import com.sunfeax.citeria.dto.user.UserUpdateRequestDto;
 import com.sunfeax.citeria.dto.user.UserResponseDto;
 import com.sunfeax.citeria.entity.UserEntity;
+import com.sunfeax.citeria.enums.AccountKind;
 import com.sunfeax.citeria.enums.UserRole;
 
 @Component
@@ -24,7 +25,8 @@ public class UserMapper {
             userEntity.isActive(),
             userEntity.getCreatedAt(),
             userEntity.getAvatarVersion(),
-            userEntity.getPassword() != null
+            userEntity.getPassword() != null,
+            userEntity.getKind() == AccountKind.DEMO
         );
     }
 

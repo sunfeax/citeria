@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.sunfeax.citeria.dto.auth.AuthSessionDto;
 import com.sunfeax.citeria.dto.auth.LoginRequestDto;
 import com.sunfeax.citeria.dto.auth.AuthResponseDto;
+import com.sunfeax.citeria.dto.auth.DemoLoginRequestDto;
 import com.sunfeax.citeria.dto.auth.GoogleLoginRequestDto;
 import com.sunfeax.citeria.dto.auth.RegisterRequestDto;
 import com.sunfeax.citeria.dto.user.UserResponseDto;
@@ -43,6 +44,7 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final Validator beanValidator;
     private final GoogleIdTokenVerifier googleIdTokenVerifier;
+    private final DemoAccountService demoAccountService;
 
     private static final int NAME_MAX_LENGTH = 50;
 
@@ -77,6 +79,16 @@ public class AuthService {
         }
 
         return createSession(user);
+    }
+
+    @Transactional
+    public AuthSessionDto loginAsDemo(DemoLoginRequestDto request) {
+        return createSession(demoAccountService.create(request.type()));
+    }
+
+    @Transactional
+    public AuthSessionDto switchDemoRole() {
+        return createSession(demoAccountService.switchRole());
     }
 
     @Transactional

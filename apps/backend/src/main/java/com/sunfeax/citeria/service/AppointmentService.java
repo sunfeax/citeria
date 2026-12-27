@@ -123,6 +123,28 @@ public class AppointmentService {
     public AppointmentResponseDto accept(UUID id) {
         AppointmentEntity appointment = findAppointmentOrThrow(id);
         assertSpecialistOrAdmin(appointment);
+        return appointmentMapper.toResponseDto(acceptRequest(appointment));
+    }
+
+    @Transactional
+    public void acceptAutomatically(UUID id) {
+        acceptRequest(findAppointmentOrThrow(id));
+    }
+
+    @Transactional
+    public void rejectAutomatically(UUID id) {
+        AppointmentEntity appointment = findAppointmentOrThrow(id);
+        if (appointment.getStatus() == AppointmentStatus.PENDING) {
+            appointment.setStatus(AppointmentStatus.REJECTED);
+        }
+    }
+
+    @Transactional
+    public void payAutomatically(UUID id) {
+        confirmPayment(findAppointmentOrThrow(id));
+    }
+
+    private AppointmentEntity acceptRequest(AppointmentEntity appointment) {
         requireStatus(appointment, AppointmentStatus.PENDING);
 
         Instant deadline = computePaymentDeadline(appointment.getStartTime(), Instant.now());
@@ -132,11 +154,9 @@ public class AppointmentService {
 
         appointment.setStatus(AppointmentStatus.AWAITING_PAYMENT);
         appointment.setPaymentDeadline(deadline);
-
         AppointmentEntity saved = appointmentRepository.save(appointment);
         rejectCompetingPendingRequests(saved);
-
-        return appointmentMapper.toResponseDto(saved);
+        return saved;
     }
 
     private void rejectCompetingPendingRequests(AppointmentEntity accepted) {
@@ -173,6 +193,10 @@ public class AppointmentService {
     public AppointmentResponseDto pay(UUID id) {
         AppointmentEntity appointment = findAppointmentOrThrow(id);
         assertClientOrAdmin(appointment);
+        return appointmentMapper.toResponseDto(confirmPayment(appointment));
+    }
+
+    private AppointmentEntity confirmPayment(AppointmentEntity appointment) {
         requireStatus(appointment, AppointmentStatus.AWAITING_PAYMENT);
 
         Instant deadline = appointment.getPaymentDeadline();
@@ -184,8 +208,7 @@ public class AppointmentService {
 
         appointment.setStatus(AppointmentStatus.CONFIRMED);
         appointment.setPaymentDeadline(null);
-
-        return appointmentMapper.toResponseDto(appointmentRepository.save(appointment));
+        return appointmentRepository.save(appointment);
     }
 
     @Transactional
