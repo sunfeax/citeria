@@ -7,7 +7,8 @@ import {
   MatExpansionPanelTitle,
 } from '@angular/material/expansion';
 import { MatIcon } from '@angular/material/icon';
-import { FAQ_SECTIONS, SUPPORT_EMAIL } from '../../data/faq';
+import { SUPPORT_EMAIL } from '../../../../core/config/support.config';
+import { FAQ_SECTIONS } from '../../data/faq';
 
 @Component({
   selector: 'app-help',

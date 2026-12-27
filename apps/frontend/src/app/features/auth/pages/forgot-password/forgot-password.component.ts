@@ -2,6 +2,7 @@ import { authReturnUrl } from '../../../../shared/util/auth-return-url';
 import { BrandComponent } from '../../../../shared/components/brand/brand.component';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { SUPPORT_EMAIL } from '../../../../core/config/support.config';
 import { routePaths } from '../../../../shared/util/route-paths';
 
 @Component({
@@ -13,6 +14,7 @@ import { routePaths } from '../../../../shared/util/route-paths';
 export class ForgotPasswordComponent {
   /** ROUTES */
   readonly routePaths = routePaths;
+  readonly supportEmail = SUPPORT_EMAIL;
   readonly returnUrl = authReturnUrl(
     inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'),
   );
