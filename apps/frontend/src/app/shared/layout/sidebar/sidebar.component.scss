@@ -54,11 +54,6 @@ nav a {
     color: var(--color-primary);
   }
 
-  &.disabled {
-    pointer-events: none;
-    opacity: 0.5;
-  }
-
   &:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus-ring);
     outline-offset: calc(var(--focus-ring-offset) * -1);
@@ -207,11 +202,6 @@ nav a {
       mat-icon {
         color: var(--color-text);
       }
-    }
-
-    &.disabled {
-      pointer-events: none;
-      opacity: 0.5;
     }
   }
 

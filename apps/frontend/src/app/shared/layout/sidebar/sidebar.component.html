@@ -21,7 +21,6 @@
       <a
         [routerLink]="item.path"
         routerLinkActive="active"
-        [class.disabled]="item.disabled"
         [class.desktop-only]="item.desktopOnly"
         [attr.aria-label]="item.label"
         [attr.title]="!isExpandedSidebar() ? item.label : null"
