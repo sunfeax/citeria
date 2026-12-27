@@ -10,7 +10,8 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 |---|---|
 | Hosting | One VPS: Docker Compose, Postgres and a reverse proxy with automatic HTTPS |
 | API domain | Same origin as the frontend, under `/api` |
-| Demo data | A separate production demo seed with fictional specialists and demo accounts; the `dev` profile stays off |
+| Demo data | The `demo` profile: 20 fictional specialists nobody can sign in to. A visitor gets a personal demo account in one click from the login page, as a client or a specialist, and can switch roles; the fictional side replies by itself. No admin demo |
+| Data cleanup | Every visitor account, demo and registered, is deleted after 24 hours; the register page says so |
 | Public catalog | Guests browse active offerings; booking actions require login |
 | Phone | Optional |
 | Admin | No admin panel |
@@ -20,7 +21,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 | Bookings page | One list with status and date filters for both roles; no Upcoming/Past tabs and no week board in version 1 |
 | Specialist profile | Optional "About" text |
 | Payment | Demo payment in version 1, clearly labeled; Stripe sandbox after launch |
-| Google registration | After launch: the Google button behaves the same on login and register, and nothing is saved until a prefilled form is submitted. Until then new Google users become clients |
+| Google registration | The Google button creates the account at once, with the type chosen on the register page; from the login page a new user becomes a client |
 | Password reset | After launch: inside the backend, by email; no separate service |
 | Notifications | After launch: email for booking events; no email for chat messages |
 | Chat | After launch: WebSocket; a conversation opens after the first booking request |
@@ -63,8 +64,8 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 
 ## 5. Backend hardening
 
-- [ ] Run production without the `dev` profile. `compose.yaml` defaults to `dev`, which loads test accounts with known passwords.
-- [ ] Production demo seed, with a periodic reset so visitors do not pile up data.
+- [ ] Run production with `SPRING_PROFILES_ACTIVE=demo`, not `dev`. `compose.yaml` defaults to `dev`, which loads test accounts with known passwords. Done together with the production compose in section 6.
+- [x] Production demo seed, with a periodic reset so visitors do not pile up data. The `demo` profile adds the catalog, personal demo accounts, automatic replies and hourly cleanup.
 - [x] Set `app.jwt.refreshCookieSecure=true`.
 - [x] Set `app.cors.allowed-origin` for the production origin, or remove CORS there since the API is same-origin.
 - [x] Remove `/h2-console/**` from the `permitAll` list. H2 is not used.
@@ -82,9 +83,9 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 - [ ] New production secrets, never the values from `.example.env`: `APP_JWT_SECRET`, database password, `GOOGLE_CLIENT_ID`.
 - [ ] Scheduled Postgres backups with one tested restore. Avatars live in the database, so they are covered too.
 - [ ] CI: build and lint both apps on push.
-- [ ] Google: end-to-end check with the real Client ID, production origin in Google Cloud Console, OAuth app moved from Testing to Production.
-- [ ] Smoke test in production: register, log in, browse, book, pay, cancel, upload an avatar, sign in with Google.
-- [ ] README with screenshots, stack and demo accounts.
+- [ ] Google: sign-in works locally with the real Client ID. Left: production origin in Google Cloud Console, OAuth app moved from Testing to Production.
+- [ ] Smoke test in production: both demo buttons and the role switch, register, log in, browse, book, pay, cancel, upload an avatar, sign in with Google.
+- [ ] README: add the link to the live site. Screenshots, stack and setup are done.
 
 # After launch
 
@@ -113,10 +114,10 @@ Out of scope: attachments, group chats, typing indicators, email notifications.
 
 ## 9. Google registration
 
-- [ ] `POST /auth/google`: known users sign in; unknown users get a "registration required" answer with name and email, and no account is created.
-- [ ] `POST /auth/google/register`: verify the Google credential again and create the account. The Google ID comes from the verified token, not from the form.
-- [ ] Completion page: name from Google, read-only email, account type, optional phone. The credential stays in memory; abandoning the form leaves nothing in the database.
-- [ ] Remove the implicit `CLIENT` account creation.
+- [x] The Google button works on login and registration, checked with a real account. A known user signs in; a new user gets an account at once.
+- [x] On the register page the account type comes from the form. A new user who starts from the login page becomes a client.
+
+Dropped: a separate completion form before the account is created. It is worth another look only if people end up with the wrong account type.
 
 ## 10. Password reset and email notifications
 

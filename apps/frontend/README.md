@@ -1,39 +1,33 @@
-# Citeria Frontend
+# Citeria frontend
 
-Citeria is a booking platform: specialists publish services and working hours, clients search and book appointments. This repository is the Angular single-page application; it talks to a Spring Boot backend and uses JWT authentication with short-lived access tokens plus an HttpOnly refresh-token cookie.
+The Angular application of [Citeria](../../README.md). It talks to the Spring Boot API in `apps/backend`; the contract is in [docs/API.md](../../docs/API.md).
 
-## Tech Stack
+## Commands
 
-- Angular 22 (standalone, zoneless, signals)
-- TypeScript, RxJS
-- Angular Material with custom SCSS design tokens (light and dark themes)
-- Vitest
+| Command | What it does |
+|---|---|
+| `npm ci` | Install dependencies |
+| `npm start` | Development server on `http://localhost:4200`; needs the API on port 8082 |
+| `npm run build` | Production build into `dist/` |
+| `npm run lint` | ESLint for TypeScript and templates, including accessibility rules |
+| `npm run format` | Prettier |
 
-## Backend
+`npm test` runs Vitest, but there are no test files yet, so it fails.
 
-- Local API: `http://localhost:8082/api`
-- Swagger UI: `http://localhost:8082/swagger-ui.html`
-- Endpoints and seed accounts: [docs/API.md](../../docs/API.md)
+## Structure
 
-## Development
+| Path | Contents |
+|---|---|
+| `src/app/core` | Configuration, guards, HTTP interceptors, application-wide services |
+| `src/app/features/<feature>` | One folder per feature: `pages`, `components`, `services`, `models` |
+| `src/app/shared` | Layout, dialogs, shared components, services and utilities |
+| `src/styles.scss`, `src/styles` | Design tokens, Angular Material theme and shared styles |
+| `src/environments` | API address and Google client ID |
 
-```bash
-npm ci
-npm start
-```
+## Conventions
 
-Build and tests:
-
-```bash
-npm run build
-npm test
-```
-
-Lint TypeScript and Angular templates:
-
-```bash
-npm run lint
-npm run lint:fix
-```
-
-ESLint checks code and template accessibility. Prettier handles formatting separately with `npm run format`.
+- Components are standalone, and change detection is zoneless.
+- State lives in signals. Server data is loaded through `rxResource` or `httpResource`; RxJS handles events over time.
+- Components call services and never use `HttpClient` directly.
+- HTTP errors are converted to `AppError` in an interceptor. Failed actions show a toast; pages show their own error state with a retry button.
+- Colors, spacing, radii and fonts come only from the tokens. The rules are in [docs/DESIGN.md](../../docs/DESIGN.md).

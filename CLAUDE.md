@@ -38,9 +38,11 @@
 - TypeScript `~6.0`, RxJS `~7.8`, тесты — Vitest.
 - **UI — Angular Material** (`@angular/material`, версия в линию с ядром `^22.2.x`). Темы, токены,
   компоненты, иконки и адаптивность — в `docs/DESIGN.md`.
-- **Вход через Google** — Claude пишет и бэкенд-часть в `apps/backend`; OAuth client ID в Google Cloud
-  Console создаёт пользователь.
-- Фронтенд, из `apps/frontend`: запуск `npm start`, сборка `npm run build`, тесты `npm test`.
+- **Вход через Google** работает. OAuth client ID в Google Cloud Console ведёт пользователь.
+- **Профили бэкенда**: `dev` — локально (тестовые аккаунты, очистка выключена), `demo` — публичный сайт
+  (личные демо-аккаунты, удаление аккаунтов через 24 часа). Подробности — в `README.md` и `docs/API.md`.
+- Фронтенд, из `apps/frontend`: запуск `npm start`, сборка `npm run build`, линтер `npm run lint`.
+  Тестов фронтенда пока нет, поэтому `npm test` завершается ошибкой.
 - База и API, из корня: `docker compose up -d --build` (Postgres на `127.0.0.1:5433`), `.env` лежит в корне.
 - Бэкенд: `http://localhost:8082`, поднимает пользователь. Swagger —
   `http://localhost:8082/swagger-ui.html`. Тестовые аккаунты и эндпоинты — в `docs/API.md`.
