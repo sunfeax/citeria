@@ -80,6 +80,8 @@ The backend runs with the `demo` profile: a fictional catalog, personal demo acc
 
 ## Update
 
+A push to `main` deploys by itself after all checks pass. To update by hand:
+
 ```bash
 git pull
 docker compose -f compose.prod.yaml up -d --build --wait
@@ -87,6 +89,18 @@ docker image prune -f
 ```
 
 Database migrations run when the backend starts. The site is unavailable for about half a minute while it restarts.
+
+## Automatic deployment
+
+The `deploy` job in `.github/workflows/main.yml` connects over SSH and runs the same update. It needs these secrets in **Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_HOST` | Server address |
+| `DEPLOY_USER` | User that can run Docker |
+| `DEPLOY_PATH` | Folder with the repository on the server, for example `/home/user/projects/citeria` |
+| `DEPLOY_SSH_KEY` | Private key used only for deployment; its public part is in `~/.ssh/authorized_keys` on the server |
+| `DEPLOY_KNOWN_HOSTS` | Output of `ssh-keyscan <server address>`, compared with the server's real host key |
 
 ## Logs and status
 

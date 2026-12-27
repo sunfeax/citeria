@@ -1,4 +1,4 @@
-name: CI
+name: CI/CD
 
 on:
   push:
@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   frontend:
@@ -71,3 +71,35 @@ jobs:
       - run: docker build -t citeria-backend apps/backend
       - run: docker build -t citeria-web -f apps/frontend/Dockerfile .
       - run: docker run --rm citeria-web caddy validate --config /etc/caddy/Caddyfile
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [frontend, backend, images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://citeria.sunfeax.com
+    steps:
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Deploy
+        env:
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          ssh -o ServerAliveInterval=30 "$DEPLOY_TARGET" "cd '$DEPLOY_PATH' \
+            && git pull --ff-only \
+            && docker compose -f compose.prod.yaml up -d --build --wait \
+            && docker image prune -f"
+      - name: Check the live site
+        run: |
+          curl -fsS --retry 10 --retry-delay 5 --retry-all-errors -o /dev/null https://citeria.sunfeax.com/
+          curl -fsS --retry 10 --retry-delay 5 --retry-all-errors -o /dev/null 'https://citeria.sunfeax.com/api/offerings?size=1'
