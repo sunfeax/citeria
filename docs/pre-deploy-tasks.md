@@ -52,14 +52,14 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 
 ## 4. Finish the product
 
-- [ ] Email registration signs the user in. The backend already returns a session; the frontend needs to start it. Clients go to the catalog or return path; specialists go to My services.
+- [x] Email registration signs the user in. The backend already returns a session; the frontend needs to start it. Clients go to the catalog or return path; specialists go to My services.
 - [x] Mobile navigation: a bottom bar on phones.
-- [ ] Remove the disabled "Messages" item until chat exists.
-- [ ] Use one support address: the forgot password page and the FAQ show different ones.
-- [ ] Not found page for unknown URLs.
-- [ ] Show booking times in the booking time zone. My bookings uses the browser time zone, the booking panel does not.
-- [ ] Normalize `HttpErrorResponse` into one app error type.
-- [ ] Global interceptor: 5xx, network errors and 403 show a toast.
+- [x] Remove the disabled "Messages" item until chat exists.
+- [x] Use one support address: the forgot password page and the FAQ show different ones.
+- [x] Not found page for unknown URLs.
+- [x] Show booking times in the booking time zone. My bookings uses the browser time zone, the booking panel does not.
+- [x] Normalize `HttpErrorResponse` into one app error type.
+- [x] Global interceptor: 5xx, network errors and 403 show a toast for actions; page loads show their own error state with Retry.
 
 ## 5. Backend hardening
 
