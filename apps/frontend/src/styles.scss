@@ -392,6 +392,12 @@ button.mat-mdc-button {
   --mat-button-outlined-container-height: 48px;
 }
 
+.mdc-button__label:has(mat-progress-spinner) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 button mat-progress-spinner {
   margin-right: var(--space-8);
   --mat-progress-spinner-active-indicator-color: currentColor;
