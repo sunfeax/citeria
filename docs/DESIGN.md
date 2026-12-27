@@ -63,20 +63,25 @@ components:
   button-secondary: { use: 'matButton="outlined"' }
   button-tertiary: { use: 'matButton="text"' }
   icon-button: { use: matIconButton, requires: aria-label }
+  button-icon: { use: 'leading mat-icon on action buttons of work pages', busy: 'spinner replaces the icon', none: 'dialogs, auth forms, home page' }
   button-danger: { use: DialogService confirm, accept: --color-danger-solid }
   states: hover, focus-visible, disabled, busy (mat-progress-spinner inside the button, button disabled)
   input: { use: 'mat-form-field appearance outline', height: 48px, text: 14px, radius: 12 }
   filter-field: { height: 40px, radius: 24 }             # catalog filter bar
   card: { bg: surface, radius: 24, padding: --space-24, form-padding: --space-32, border: none, shadow: none }
   inset-panel: { radius: 12, padding: --space-24 }       # e.g. danger zone inside a card
+  inactive-group: { use: 'inset-panel under the active list', bg: surface-muted, header: 'visibility_off icon + title with count + one-line explanation', items: --color-text-muted }
+  inline-notice: { use: 'icon + one sentence inside a card', bg: status -soft, text: status color, radius: 12, padding: --space-12 --space-16 }
+  switch-row: { use: 'mat-slide-toggle + label, value or controls on the right', divider: --color-border-soft, off-state: 'outline and handle --color-text-muted (3:1 contrast)' }
   badge: { bg: status -soft, text: status color, radius: full, font: 12px / 500 }
   dialog: { use: DialogService + MatDialog, radius: 24 }
+  form-dialog: { use: 'MatDialog with a feature component', width: 'min(36rem, 100vw - 2rem)', actions: 'text Cancel + one filled submit' }
   snackbar: { use: SnackbarService, variants: 'success, error, warning, info', fill: 'solid --color-{status}-solid with --color-on-solid text, no border' }
   tabs: { active: --color-primary text + 2px inset underline }
   faq: { use: 'mat-accordion displayMode="flat" inside a card', shadow: none, divider: --color-border-soft, question: 16px / 500, answer: '14px text-soft, aligned with the question' }
   choice-toggle: { use: 'mat-button-toggle-group + @include choice-toggle.styles', option: { height: 44px, radius: 12 }, selected: 'primary 8% tint + 1px primary outline' }  # single choice: account type, day, time
   nav-header: guests and marketing pages
-  nav-sidebar: { signed-in pages, width: 280px, collapsed: 80px, item: 48px high, radius full, active: 'surface-muted bg, --color-primary icon', below 600px: 'fixed bottom bar, full width, height --bottom-nav-height (56px), icons only (aria-label carries the name), 4 items: Find specialists, My bookings, Messages, User settings (person icon, not the avatar), active icon in --color-primary' }
+  nav-sidebar: { signed-in pages, width: 280px, collapsed: 80px, item: 48px high, radius full, active: 'surface-muted bg, --color-primary icon', below 600px: 'fixed bottom bar, full width, height --bottom-nav-height (56px), icons only (aria-label carries the name), 3 items: Find specialists (client) or My services (specialist), My bookings, User settings (person icon, not the avatar), active icon in --color-primary' }
   mobile-actions: { use: 'outlined buttons stacked under the settings card: theme, Help, Logout', shown: below 600px only, reason: 'these controls are not in the bottom bar' }
   loading: { list: mat-progress-bar 3px above content, stale content opacity 0.55 }
   empty-error-state: { card, padding: --space-48, centered icon + text + one action }
