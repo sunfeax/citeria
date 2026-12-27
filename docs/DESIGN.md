@@ -72,6 +72,8 @@ components:
   inset-panel: { radius: 12, padding: --space-24 }       # e.g. danger zone inside a card
   inactive-group: { use: 'inset-panel under the active list', bg: surface-muted, header: 'visibility_off icon + title with count + one-line explanation', items: --color-text-muted }
   inline-notice: { use: 'icon + one sentence inside a card', bg: status -soft, text: status color, radius: 12, padding: --space-12 --space-16 }
+  demo-banner: { use: 'strip above page content for demo accounts', bg: --color-info-soft, text: --color-text 14px, icon: --color-info, action: 'one outlined button, below the text under 960px' }
+  login-demo: { use: 'inset-panel at the end of the login card', bg: surface-muted, actions: 'two stacked outlined .btn-lg without icons' }
   switch-row: { use: 'mat-slide-toggle + label, value or controls on the right', divider: --color-border-soft, off-state: 'outline and handle --color-text-muted (3:1 contrast)' }
   badge: { bg: status -soft, text: status color, radius: full, font: 12px / 500 }
   dialog: { use: DialogService + MatDialog, radius: 24 }
