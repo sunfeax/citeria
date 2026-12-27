@@ -113,7 +113,7 @@ export class WorkingHoursComponent {
               field,
               err,
               'Unable to save working hours.',
-              message => this.snackbarService.error(message),
+              this.snackbarService,
             );
           }
           return undefined;

@@ -132,8 +132,11 @@ export class RegisterComponent {
               queryParams: { returnUrl: this.returnUrl },
             });
           } catch (err) {
-            return handleSubmitError(field, err, 'Registration failed.', message =>
-              this.snackbarService.error(message),
+            return handleSubmitError(
+              field,
+              err,
+              'Registration failed.',
+              this.snackbarService,
             );
           }
           return undefined;

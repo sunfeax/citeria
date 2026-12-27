@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   EmailValidationError,
   FieldTree,
@@ -11,7 +10,8 @@ import {
   ValidationError,
 } from '@angular/forms/signals';
 
-import { ApiError } from '../models/api-error';
+import { AppError } from '../models/app-error';
+import { SnackbarService } from '../services/snackbar.service';
 
 const SERVER_ERROR_KIND = 'server';
 
@@ -34,10 +34,9 @@ export function handleSubmitError<T>(
   form: FieldTree<T>,
   err: unknown,
   fallback: string,
-  notify: (message: string) => void,
+  snackbarService: SnackbarService,
 ): ValidationError.WithOptionalFieldTree[] | undefined {
-  const apiError = (err as HttpErrorResponse).error as ApiError | null;
-  const errors = apiError?.errors ?? {};
+  const errors = err instanceof AppError ? err.fields : {};
   const fields = form as unknown as Record<string, FieldTree<unknown> | undefined>;
 
   const fieldErrors = Object.entries(errors).flatMap(([name, message]) => {
@@ -48,6 +47,6 @@ export function handleSubmitError<T>(
     return fieldErrors;
   }
 
-  notify(Object.values(errors)[0] ?? apiError?.detail ?? fallback);
+  snackbarService.requestError(err, fallback);
   return undefined;
 }

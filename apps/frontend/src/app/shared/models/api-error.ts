@@ -21,4 +21,5 @@ export type ApiErrorCode =
   | 'FORBIDDEN'
   | 'AUTHENTICATION_FAILED'
   | 'FEATURE_UNAVAILABLE'
+  | 'RATE_LIMITED'
   | 'INTERNAL_ERROR';

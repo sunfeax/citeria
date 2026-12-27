@@ -1,6 +1,5 @@
 import { authReturnUrl } from '../../../../shared/util/auth-return-url';
 import { BrandComponent } from '../../../../shared/components/brand/brand.component';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { MatButton, MatIconButton } from '@angular/material/button';
@@ -15,6 +14,7 @@ import { MatInput } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { AppError } from '../../../../shared/models/app-error';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { getFieldError } from '../../../../shared/util/form-errors';
 import { routePaths } from '../../../../shared/util/route-paths';
@@ -82,11 +82,11 @@ export class LoginComponent {
             await firstValueFrom(this.authService.login(this.loginModel()));
             this.router.navigateByUrl(this.returnUrl);
           } catch (err) {
-            this.snackbarService.error(
-              (err as HttpErrorResponse).status === 401
-                ? 'Invalid email or password.'
-                : 'Unable to sign in right now. Please try later.',
-            );
+            if (err instanceof AppError && err.kind === 'unauthorized') {
+              this.snackbarService.error('Invalid email or password.');
+            } else {
+              this.snackbarService.requestError(err, 'Unable to sign in right now.');
+            }
           }
         },
       },

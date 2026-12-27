@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -13,6 +12,7 @@ import {
   throwError,
 } from 'rxjs';
 import { TabSyncService } from '../../../core/services/tab-sync.service';
+import { AppError } from '../../../shared/models/app-error';
 import { publicRoutePaths, routePaths } from '../../../shared/util/route-paths';
 import { GoogleLoginRequest } from '../models/google-login';
 import { LoginRequest, LoginResponse } from '../models/login';
@@ -71,7 +71,7 @@ export class AuthService {
     if (!this.refresh$) {
       this.refresh$ = this.authHttpService.refresh().pipe(
         tap(response => this.sessionStore.setAccessToken(response.accessToken)),
-        catchError((err: HttpErrorResponse) => {
+        catchError((err: AppError) => {
           if (err.status === 401) {
             this.endSession(!this.isOnPublicPage());
           }

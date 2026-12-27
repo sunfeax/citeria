@@ -1,5 +1,4 @@
 import { authReturnUrl } from '../../../../shared/util/auth-return-url';
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterRenderEffect,
   booleanAttribute,
@@ -15,7 +14,6 @@ import { MatButton } from '@angular/material/button';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { ApiError } from '../../../../shared/models/api-error';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { UserType } from '../../models/user-type';
 import { AuthService } from '../../services/auth.service';
@@ -85,14 +83,8 @@ export class GoogleSignInComponent {
           this.router.navigateByUrl(
             authReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl')),
           ),
-        error: (err: HttpErrorResponse) => {
-          const apiError = err.error as ApiError | null;
-          const message =
-            err.status === 401 && apiError?.detail
-              ? apiError.detail
-              : 'Unable to sign in with Google right now. Please try later.';
-          this.snackbarService.error(message);
-        },
+        error: err =>
+          this.snackbarService.requestError(err, 'Unable to sign in with Google.'),
       });
   }
 }

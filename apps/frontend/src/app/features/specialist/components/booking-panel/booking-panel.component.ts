@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
@@ -8,7 +7,6 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { ApiError } from '../../../../shared/models/api-error';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { routePaths } from '../../../../shared/util/route-paths';
 import {
@@ -192,13 +190,8 @@ export class BookingPanelComponent {
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: appointment => this.createdAppointment.set(appointment),
-        error: (err: HttpErrorResponse) => {
-          const apiError = err.error as ApiError | null;
-          this.snackbarService.error(
-            Object.values(apiError?.errors ?? {})[0] ??
-              apiError?.detail ??
-              'Unable to send the booking request.',
-          );
+        error: err => {
+          this.snackbarService.requestError(err, 'Unable to send the booking request.');
           this.pickedStart.set(null);
           this.slots.reload();
         },

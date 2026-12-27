@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SNACKBAR_CONFIG } from '../../core/config/snackbar.config';
+import { AppError } from '../models/app-error';
 
 type Snackbar = 'success' | 'error' | 'info' | 'warning';
 
@@ -16,6 +17,14 @@ export class SnackbarService {
 
   error(message: string): void {
     this.show(message, 'error');
+  }
+
+  requestError(err: unknown, fallback: string): void {
+    if (!(err instanceof AppError)) {
+      this.error(fallback);
+    } else if (!err.globalMessage) {
+      this.error(Object.values(err.fields)[0] ?? err.detail ?? fallback);
+    }
   }
 
   info(message: string): void {

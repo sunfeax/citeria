@@ -1,5 +1,4 @@
 import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +20,6 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelect } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
-import { ApiError } from '../../../../shared/models/api-error';
 import { PageableContent } from '../../../../shared/models/pageable';
 import { DialogService } from '../../../../shared/services/dialog.service';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
@@ -368,9 +366,8 @@ export class BookingsComponent {
         this.appointmentsRes.reload();
         this.bookingBadgeStore.refresh();
       },
-      error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiError | null;
-        this.snackbarService.error(apiError?.detail ?? 'Unable to update the booking.');
+      error: err => {
+        this.snackbarService.requestError(err, 'Unable to update the booking.');
         this.appointmentsRes.reload();
       },
     });

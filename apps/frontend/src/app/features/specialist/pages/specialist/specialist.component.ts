@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
@@ -14,6 +13,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { AppError } from '../../../../shared/models/app-error';
 import { avatarUrl } from '../../../../shared/util/avatar-url';
 import { routePaths } from '../../../../shared/util/route-paths';
 import { BookingPanelComponent } from '../../components/booking-panel/booking-panel.component';
@@ -54,7 +54,7 @@ export class SpecialistComponent {
   );
   readonly isNotFound = computed(() => {
     const error = this.detail.error();
-    return error instanceof HttpErrorResponse
+    return error instanceof AppError
       ? error.status === 404 || error.status === 400
       : false;
   });

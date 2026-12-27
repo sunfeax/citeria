@@ -112,8 +112,11 @@ export class OfferingDialogComponent {
           try {
             this.dialogRef.close(await firstValueFrom(this.save()));
           } catch (err) {
-            return handleSubmitError(field, err, 'Unable to save the service.', message =>
-              this.snackbarService.error(message),
+            return handleSubmitError(
+              field,
+              err,
+              'Unable to save the service.',
+              this.snackbarService,
             );
           }
           return undefined;

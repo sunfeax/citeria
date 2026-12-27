@@ -1,5 +1,4 @@
 import { CurrencyPipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
@@ -8,7 +7,6 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { filter, finalize, Observable } from 'rxjs';
-import { ApiError } from '../../../../shared/models/api-error';
 import { DialogService } from '../../../../shared/services/dialog.service';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { SessionStore } from '../../../auth/session.store';
@@ -117,10 +115,8 @@ export class MyServicesComponent {
         this.snackbarService.success(successMessage);
         this.offeringsRes.reload();
       },
-      error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiError | null;
-        this.snackbarService.error(apiError?.detail ?? 'Unable to update the service.');
-      },
+      error: err =>
+        this.snackbarService.requestError(err, 'Unable to update the service.'),
     });
   }
 }

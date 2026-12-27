@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import {
   email,
@@ -23,7 +22,6 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { exhaustMap, finalize, firstValueFrom, switchMap } from 'rxjs';
 import { ThemeService } from '../../../../shared/services/theme.service';
-import { ApiError } from '../../../../shared/models/api-error';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { avatarUrl } from '../../../../shared/util/avatar-url';
 import { routePaths } from '../../../../shared/util/route-paths';
@@ -140,9 +138,7 @@ export class ProfileComponent {
             this.snackbarService.success('Your information has been updated.');
             this.profileForm().reset();
           } catch (err) {
-            return handleSubmitError(field, err, 'Update failed.', message =>
-              this.snackbarService.error(message),
-            );
+            return handleSubmitError(field, err, 'Update failed.', this.snackbarService);
           }
           return undefined;
         },
@@ -188,8 +184,11 @@ export class ProfileComponent {
             this.isNewPasswordVisible.set(false);
             this.isConfirmPasswordVisible.set(false);
           } catch (err) {
-            return handleSubmitError(field, err, 'Password update failed.', message =>
-              this.snackbarService.error(message),
+            return handleSubmitError(
+              field,
+              err,
+              'Password update failed.',
+              this.snackbarService,
             );
           }
           return undefined;
@@ -225,14 +224,8 @@ export class ProfileComponent {
           this.sessionStore.setUser(user);
           this.snackbarService.success('Your photo has been updated.');
         },
-        error: (err: HttpErrorResponse) => {
-          const apiError = err.error as ApiError | null;
-          this.snackbarService.error(
-            apiError?.errors?.['file'] ??
-              apiError?.detail ??
-              'Unable to upload the photo.',
-          );
-        },
+        error: err =>
+          this.snackbarService.requestError(err, 'Unable to upload the photo.'),
       });
   }
 
@@ -258,7 +251,8 @@ export class ProfileComponent {
           this.sessionStore.setUser({ ...this.user(), avatarVersion: null });
           this.snackbarService.success('Your photo has been removed.');
         },
-        error: () => this.snackbarService.error('Unable to remove the photo.'),
+        error: err =>
+          this.snackbarService.requestError(err, 'Unable to remove the photo.'),
       });
   }
 
@@ -289,8 +283,11 @@ export class ProfileComponent {
         switchMap(() => this.authService.logout()),
       )
       .subscribe({
-        error: () =>
-          this.snackbarService.error('Unable to delete your account. Please try again.'),
+        error: err =>
+          this.snackbarService.requestError(
+            err,
+            'Unable to delete your account. Please try again.',
+          ),
       });
   }
 }

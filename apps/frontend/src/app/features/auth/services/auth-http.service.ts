@@ -2,7 +2,11 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { IS_PUBLIC_ENDPOINT, SKIP_REFRESH } from '../../../core/config/http-context';
+import {
+  IS_PUBLIC_ENDPOINT,
+  SKIP_ERROR_TOAST,
+  SKIP_REFRESH,
+} from '../../../core/config/http-context';
 import { GoogleLoginRequest } from '../models/google-login';
 import { LoginRequest, LoginResponse } from '../models/login';
 import { RefreshResponse } from '../models/refresh';
@@ -46,7 +50,10 @@ export class AuthHttpService {
       {},
       {
         withCredentials: true,
-        context: new HttpContext().set(IS_PUBLIC_ENDPOINT, true).set(SKIP_REFRESH, true),
+        context: new HttpContext()
+          .set(IS_PUBLIC_ENDPOINT, true)
+          .set(SKIP_REFRESH, true)
+          .set(SKIP_ERROR_TOAST, true),
       },
     );
   }
