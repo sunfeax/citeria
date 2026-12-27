@@ -14,7 +14,7 @@ The configuration of the shared Caddy lives on the server, not in this repositor
 |---|---|
 | `compose.prod.yaml` | Production services: `citeria-web`, `citeria-backend`, `citeria-db` |
 | `deploy/Caddyfile` | The Caddy inside `citeria-web`: static files, `/api`, caching and security headers |
-| `.example.prod.env` | Variables to fill in on the server |
+| `.env.example` | Variables to fill in on the server |
 
 The backend runs with the `demo` profile: a fictional catalog, personal demo accounts and deletion of visitor accounts after 24 hours. See [API.md](API.md#fictional-accounts-and-automatic-replies).
 
@@ -34,11 +34,11 @@ The backend runs with the `demo` profile: a fictional catalog, personal demo acc
    ```bash
    git clone https://github.com/sunfeax/citeria.git
    cd citeria
-   cp .example.prod.env .env
+   cp .env.example .env
    chmod 600 .env
    ```
 
-4. Fill in `.env`. Never reuse values from `.example.env`: they are public.
+4. Fill in the empty values in `.env`. Generate new ones instead of copying them from a development machine.
 
    | Variable | Value |
    |---|---|

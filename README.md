@@ -55,10 +55,10 @@ Payments are simulated and no money is charged. When the app runs with the `demo
 
 You need Docker, and Node.js with npm for the frontend.
 
-1. Copy `.example.env` to `.env` and replace the password and the JWT secret with your own values.
+1. Copy `.env.example` to `.env` and fill in the empty values. The table below explains each one.
 
    ```bash
-   cp .example.env .env
+   cp .env.example .env
    ```
 
 2. Start the database and the API:
@@ -89,8 +89,7 @@ You need Docker, and Node.js with npm for the frontend.
 
 | Variable | Purpose |
 |---|---|
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database name and credentials |
-| `POSTGRES_PORT` | Database port inside the Docker network, `5432` |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Database name and credentials. Generate a password with `openssl rand -hex 24` |
 | `APP_JWT_SECRET` | Key that signs access tokens. Generate one with `openssl rand -base64 48` |
 | `GOOGLE_CLIENT_ID` | OAuth client ID. Google sign-in returns an error without it. It must match `googleClientId` in `apps/frontend/src/environments` |
 | `SPRING_PROFILES_ACTIVE` | Backend profile, `dev` by default |

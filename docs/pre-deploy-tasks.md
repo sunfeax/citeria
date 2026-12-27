@@ -84,7 +84,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 - [ ] Add the domain to the shared Caddy on the server, which provides HTTPS for all projects.
 - [x] DNS record for `citeria.sunfeax.com` in Cloudflare.
 - [x] Reverse proxy (Caddy inside `citeria-web`): `/api` to the backend, `X-Forwarded-For`, and static frontend with fallback to `index.html`.
-- [ ] New production secrets, never the values from `.example.env`: `APP_JWT_SECRET`, database password, `GOOGLE_CLIENT_ID`.
+- [ ] New production secrets, never the ones used in development: `APP_JWT_SECRET`, database password, `GOOGLE_CLIENT_ID`.
 - [x] CI on push: lint and build the frontend, test the backend, build both images.
 - [ ] Google: sign-in works locally with the real Client ID. Left: production origin in Google Cloud Console, OAuth app moved from Testing to Production.
 - [ ] Smoke test in production: both demo buttons and the role switch, register, log in, browse, book, pay, cancel, upload an avatar, sign in with Google.
