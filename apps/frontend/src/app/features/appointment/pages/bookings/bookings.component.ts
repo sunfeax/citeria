@@ -1,6 +1,6 @@
 import { CurrencyPipe, formatDate } from '@angular/common';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatOption } from '@angular/material/core';
@@ -18,7 +18,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelect } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
-import { Observable, finalize, tap } from 'rxjs';
+import { EMPTY, Observable, filter, finalize, interval, switchMap, tap } from 'rxjs';
 import { PageableContent } from '../../../../shared/models/pageable';
 import { DialogService } from '../../../../shared/services/dialog.service';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
@@ -39,6 +39,8 @@ import {
 } from '../../models/appointment';
 import { AppointmentService } from '../../services/appointment.service';
 import { BookingBadgeStore } from '../../services/booking-badge.store';
+
+const REFRESH_INTERVAL_MS = 5000;
 
 type AppointmentPage = PageableContent<Appointment>;
 type ActionKey = 'accept' | 'reject' | 'pay' | 'cancel' | 'complete';
@@ -153,11 +155,40 @@ export class BookingsComponent {
     computation: (value, previous) => value ?? previous?.value,
   });
 
-  readonly isLoading = computed(() => this.appointmentsRes.isLoading());
+  readonly isLoading = computed(
+    () =>
+      this.appointmentsRes.status() === 'loading' ||
+      (this.appointmentsRes.isLoading() && !this.lastPage()),
+  );
   readonly loadFailed = computed(() => this.appointmentsRes.status() === 'error');
   readonly hasLoaded = computed(() => this.lastPage() !== undefined);
   readonly appointments = computed(() => this.lastPage()?.content ?? []);
   readonly totalElements = computed(() => this.lastPage()?.totalElements ?? 0);
+  private readonly isAwaitingReply = computed(() =>
+    this.appointments().some(
+      ({ status }) =>
+        status === AppointmentStatus.PENDING ||
+        status === AppointmentStatus.AWAITING_PAYMENT,
+    ),
+  );
+
+  constructor() {
+    this.refreshWhileAwaitingReply();
+  }
+
+  /** EFFECTS */
+  private refreshWhileAwaitingReply(): void {
+    toObservable(this.isAwaitingReply)
+      .pipe(
+        switchMap(isAwaiting => (isAwaiting ? interval(REFRESH_INTERVAL_MS) : EMPTY)),
+        filter(() => document.visibilityState === 'visible' && this.busyId() === null),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        this.appointmentsRes.reload();
+        this.bookingBadgeStore.refresh();
+      });
+  }
 
   /** ACTIONS */
   onPage(event: PageEvent): void {
