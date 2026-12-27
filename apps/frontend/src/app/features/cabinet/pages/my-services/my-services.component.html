@@ -10,6 +10,7 @@
         <h2 id="services-title">Services</h2>
         @if (offerings().length) {
           <button matButton="filled" type="button" (click)="openForm(null)">
+            <mat-icon aria-hidden="true">add</mat-icon>
             Add service
           </button>
         }
@@ -26,63 +27,88 @@
           <mat-icon aria-hidden="true">cloud_off</mat-icon>
           <p>Unable to load your services right now.</p>
           <button matButton="outlined" type="button" (click)="offeringsRes.reload()">
+            <mat-icon aria-hidden="true">refresh</mat-icon>
             Retry
           </button>
         </div>
       } @else if (offerings().length) {
-        <ul class="services-card__list">
-          @for (offering of offerings(); track offering.id) {
-            <li class="service">
-              <div class="service__main">
-                <div class="service__heading">
-                  <h3>{{ offering.name }}</h3>
-                  @if (!offering.isActive) {
-                    <span class="service__badge">Inactive</span>
-                  }
+        @if (!offerings()[0].isActive) {
+          <p class="services-card__hint">
+            You have no active services, so clients can't find you in the catalog.
+          </p>
+        }
+        @for (group of groups(); track group.isActive) {
+          <div [class.inactive]="!group.isActive">
+            @if (!group.isActive) {
+              <header class="inactive__header">
+                <mat-icon aria-hidden="true">visibility_off</mat-icon>
+                <div>
+                  <h3>Inactive ({{ group.offerings.length }})</h3>
+                  <p>Hidden from the catalog. Restore a service to make it bookable.</p>
                 </div>
-                @if (offering.description) {
-                  <p class="service__description">{{ offering.description }}</p>
-                }
-                <p class="service__meta">
-                  <strong>
-                    {{ offering.priceAmount | currency: offering.currency }}
-                  </strong>
-                  <span>{{ offering.durationMinutes }} min</span>
-                </p>
-              </div>
-              <div class="service__actions">
-                <button
-                  matButton="outlined"
-                  type="button"
-                  [attr.aria-label]="'Edit ' + offering.name"
-                  [disabled]="busyId() !== null"
-                  (click)="openForm(offering)"
-                >
-                  Edit
-                </button>
-                <button
-                  matButton="outlined"
-                  type="button"
-                  [attr.aria-label]="
-                    (offering.isActive ? 'Deactivate ' : 'Restore ') + offering.name
-                  "
-                  [disabled]="busyId() !== null"
-                  (click)="offering.isActive ? deactivate(offering) : restore(offering)"
-                >
-                  @if (busyId() === offering.id) {
-                    <mat-progress-spinner mode="indeterminate" diameter="18" />
-                  }
-                  {{ offering.isActive ? 'Deactivate' : 'Restore' }}
-                </button>
-              </div>
-            </li>
-          }
-        </ul>
+              </header>
+            }
+            <ul class="services-card__list">
+              @for (offering of group.offerings; track offering.id) {
+                <li class="service" [class.service--inactive]="!offering.isActive">
+                  <div class="service__main">
+                    <h3>{{ offering.name }}</h3>
+                    @if (offering.description) {
+                      <p class="service__description">{{ offering.description }}</p>
+                    }
+                    <p class="service__meta">
+                      <mat-icon aria-hidden="true">schedule</mat-icon>
+                      {{ offering.durationMinutes }} min
+                    </p>
+                  </div>
+                  <div class="service__side">
+                    <strong class="service__price">
+                      {{ offering.priceAmount | currency: offering.currency }}
+                    </strong>
+                    <div class="service__actions">
+                      <button
+                        matButton="outlined"
+                        type="button"
+                        [attr.aria-label]="'Edit ' + offering.name"
+                        [disabled]="busyId() !== null"
+                        (click)="openForm(offering)"
+                      >
+                        <mat-icon aria-hidden="true">edit</mat-icon>
+                        Edit
+                      </button>
+                      <button
+                        matButton="outlined"
+                        type="button"
+                        [attr.aria-label]="
+                          (offering.isActive ? 'Deactivate ' : 'Restore ') + offering.name
+                        "
+                        [disabled]="busyId() !== null"
+                        (click)="
+                          offering.isActive ? deactivate(offering) : restore(offering)
+                        "
+                      >
+                        @if (busyId() === offering.id) {
+                          <mat-progress-spinner mode="indeterminate" diameter="18" />
+                        } @else {
+                          <mat-icon aria-hidden="true">
+                            {{ offering.isActive ? 'visibility_off' : 'restore' }}
+                          </mat-icon>
+                        }
+                        {{ offering.isActive ? 'Deactivate' : 'Restore' }}
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
+        }
       } @else if (offeringsRes.hasValue()) {
         <div class="services-card__state">
-          <mat-icon aria-hidden="true">design_services</mat-icon>
+          <mat-icon aria-hidden="true">work</mat-icon>
           <p>Add your first service, then set your working hours below.</p>
           <button matButton="filled" type="button" (click)="openForm(null)">
+            <mat-icon aria-hidden="true">add</mat-icon>
             Add service
           </button>
         </div>

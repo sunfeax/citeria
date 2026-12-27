@@ -149,6 +149,8 @@
             >
               @if (profileForm().submitting()) {
                 <mat-progress-spinner mode="indeterminate" diameter="20" />
+              } @else {
+                <mat-icon aria-hidden="true">save</mat-icon>
               }
               Save changes
             </button>
@@ -278,6 +280,8 @@
           >
             @if (passwordForm().submitting()) {
               <mat-progress-spinner mode="indeterminate" diameter="20" />
+            } @else {
+              <mat-icon aria-hidden="true">key</mat-icon>
             }
             {{ hasPassword() ? 'Change password' : 'Set password' }}
           </button>
@@ -308,6 +312,7 @@
           class="profile-card__danger-action"
           (click)="deleteAccount()"
         >
+          <mat-icon aria-hidden="true">delete</mat-icon>
           Delete account
         </button>
       </div>

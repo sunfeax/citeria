@@ -19,10 +19,14 @@
         @if (isNotFound()) {
           <h1 id="specialist-title">Specialist not found</h1>
           <p>This profile is no longer available.</p>
-          <a matButton="outlined" [routerLink]="routePaths.offerings">Browse services</a>
+          <a matButton="outlined" [routerLink]="routePaths.offerings">
+            <mat-icon aria-hidden="true">search</mat-icon>
+            Browse services
+          </a>
         } @else {
           <h1 id="specialist-title">Unable to load this profile</h1>
           <button matButton="outlined" type="button" (click)="detail.reload()">
+            <mat-icon aria-hidden="true">refresh</mat-icon>
             Retry
           </button>
         }
@@ -78,6 +82,9 @@
                         [attr.aria-pressed]="offering.id === selectedOfferingId()"
                         (click)="chooseOffering(offering.id, bookingPanel)"
                       >
+                        @if (offering.id === selectedOfferingId()) {
+                          <mat-icon aria-hidden="true">check</mat-icon>
+                        }
                         {{ offering.id === selectedOfferingId() ? 'Selected' : 'Select' }}
                       </button>
                     </div>

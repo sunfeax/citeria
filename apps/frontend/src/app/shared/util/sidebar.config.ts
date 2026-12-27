@@ -28,7 +28,7 @@ export const SIDEBAR_CONFIG: readonly SidebarItem[] = [
   {
     label: 'My services',
     path: 'my-services',
-    icon: 'design_services',
+    icon: 'work',
     disabled: false,
     desktopOnly: false,
     userType: UserType.SPECIALIST,

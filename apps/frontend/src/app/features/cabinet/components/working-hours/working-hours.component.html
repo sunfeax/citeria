@@ -11,6 +11,7 @@
       <mat-icon aria-hidden="true">cloud_off</mat-icon>
       <p>Unable to load working hours right now.</p>
       <button matButton="outlined" type="button" (click)="scheduleRes.reload()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
         Retry
       </button>
     </div>
@@ -67,6 +68,8 @@
         >
           @if (hoursForm().submitting()) {
             <mat-progress-spinner mode="indeterminate" diameter="20" />
+          } @else {
+            <mat-icon aria-hidden="true">save</mat-icon>
           }
           Save working hours
         </button>

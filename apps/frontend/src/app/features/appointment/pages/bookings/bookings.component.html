@@ -49,7 +49,10 @@
       <div class="bookings__state" role="alert">
         <mat-icon aria-hidden="true">cloud_off</mat-icon>
         <p>Unable to load bookings right now.</p>
-        <button matButton="outlined" type="button" (click)="retry()">Retry</button>
+        <button matButton="outlined" type="button" (click)="retry()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          Retry
+        </button>
       </div>
     } @else {
       <ul class="bookings__list" [class.bookings__list--stale]="isLoading()">
@@ -113,6 +116,8 @@
                           mode="indeterminate"
                           aria-label="Updating booking"
                         />
+                      } @else {
+                        <mat-icon aria-hidden="true">{{ action.icon }}</mat-icon>
                       }
                       {{ action.label }}
                     </button>
@@ -127,16 +132,19 @@
               @if (hasFilters()) {
                 <p>No bookings match your filters.</p>
                 <button matButton="outlined" type="button" (click)="clearFilters()">
+                  <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
                   Clear filters
                 </button>
               } @else {
                 <p>You have no bookings yet.</p>
                 @if (isSpecialist()) {
                   <a matButton="filled" [routerLink]="routePaths.myServices">
+                    <mat-icon aria-hidden="true">work</mat-icon>
                     Manage my services
                   </a>
                 } @else {
                   <a matButton="filled" [routerLink]="routePaths.offerings">
+                    <mat-icon aria-hidden="true">search</mat-icon>
                     Find a specialist
                   </a>
                 }

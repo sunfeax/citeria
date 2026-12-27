@@ -14,6 +14,7 @@
         confirm the visit.
       </p>
       <button matButton="outlined" type="button" (click)="bookAnother()">
+        <mat-icon aria-hidden="true">calendar_add_on</mat-icon>
         Book another time
       </button>
     </div>
@@ -46,6 +47,7 @@
         <div class="booking__empty" role="alert">
           <p>Unable to load available times.</p>
           <button matButton="outlined" type="button" (click)="slots.reload()">
+            <mat-icon aria-hidden="true">refresh</mat-icon>
             Retry
           </button>
         </div>
@@ -112,6 +114,10 @@
       >
         @if (isSubmitting()) {
           <mat-progress-spinner mode="indeterminate" diameter="20" />
+        } @else {
+          <mat-icon aria-hidden="true">
+            {{ viewer() === 'guest' ? 'login' : 'calendar_add_on' }}
+          </mat-icon>
         }
         {{ viewer() === 'guest' ? 'Sign in to book' : 'Book' }}
       </button>

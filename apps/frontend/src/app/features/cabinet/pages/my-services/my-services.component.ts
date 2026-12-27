@@ -52,6 +52,14 @@ export class MyServicesComponent {
   protected readonly offerings = computed(() =>
     this.offeringsRes.hasValue() ? this.offeringsRes.value() : [],
   );
+  protected readonly groups = computed(() =>
+    [true, false]
+      .map(isActive => ({
+        isActive,
+        offerings: this.offerings().filter(item => item.isActive === isActive),
+      }))
+      .filter(group => group.offerings.length > 0),
+  );
 
   // ACTIONS
   protected openForm(offering: OfferingList | null): void {

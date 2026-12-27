@@ -44,6 +44,7 @@ type StatusTone = 'warning' | 'info' | 'success' | 'neutral' | 'muted';
 interface ActionView {
   key: ActionKey;
   label: string;
+  icon: string;
   appearance: 'filled' | 'outlined' | 'text';
 }
 
@@ -196,15 +197,32 @@ export class BookingsComponent {
       switch (status) {
         case AppointmentStatus.PENDING:
           return [
-            { key: 'accept', label: 'Accept', appearance: 'filled' },
-            { key: 'reject', label: 'Decline', appearance: 'outlined' },
+            { key: 'accept', label: 'Accept', icon: 'check', appearance: 'filled' },
+            { key: 'reject', label: 'Decline', icon: 'close', appearance: 'outlined' },
           ];
         case AppointmentStatus.AWAITING_PAYMENT:
-          return [{ key: 'cancel', label: 'Cancel', appearance: 'outlined' }];
+          return [
+            {
+              key: 'cancel',
+              label: 'Cancel',
+              icon: 'event_busy',
+              appearance: 'outlined',
+            },
+          ];
         case AppointmentStatus.CONFIRMED:
           return [
-            { key: 'complete', label: 'Mark as done', appearance: 'filled' },
-            { key: 'cancel', label: 'Cancel', appearance: 'outlined' },
+            {
+              key: 'complete',
+              label: 'Mark as done',
+              icon: 'done_all',
+              appearance: 'filled',
+            },
+            {
+              key: 'cancel',
+              label: 'Cancel',
+              icon: 'event_busy',
+              appearance: 'outlined',
+            },
           ];
         default:
           return [];
@@ -213,14 +231,33 @@ export class BookingsComponent {
     if (this.isClientSide(appointment)) {
       switch (status) {
         case AppointmentStatus.PENDING:
-          return [{ key: 'cancel', label: 'Cancel request', appearance: 'outlined' }];
+          return [
+            {
+              key: 'cancel',
+              label: 'Cancel request',
+              icon: 'event_busy',
+              appearance: 'outlined',
+            },
+          ];
         case AppointmentStatus.AWAITING_PAYMENT:
           return [
-            { key: 'pay', label: 'Pay now', appearance: 'filled' },
-            { key: 'cancel', label: 'Cancel', appearance: 'outlined' },
+            { key: 'pay', label: 'Pay now', icon: 'credit_card', appearance: 'filled' },
+            {
+              key: 'cancel',
+              label: 'Cancel',
+              icon: 'event_busy',
+              appearance: 'outlined',
+            },
           ];
         case AppointmentStatus.CONFIRMED:
-          return [{ key: 'cancel', label: 'Cancel', appearance: 'outlined' }];
+          return [
+            {
+              key: 'cancel',
+              label: 'Cancel',
+              icon: 'event_busy',
+              appearance: 'outlined',
+            },
+          ];
         default:
           return [];
       }

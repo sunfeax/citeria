@@ -66,7 +66,10 @@
       <div class="specialists__state" role="alert">
         <mat-icon aria-hidden="true">cloud_off</mat-icon>
         <p>Unable to load services right now.</p>
-        <button matButton="outlined" type="button" (click)="retry()">Retry</button>
+        <button matButton="outlined" type="button" (click)="retry()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          Retry
+        </button>
       </div>
     } @else {
       <div class="specialists__grid" [class.specialists__grid--stale]="isLoading()">
@@ -109,6 +112,7 @@
                   [queryParams]="{ offering: specialist.id }"
                   [attr.aria-label]="'Book ' + specialist.name"
                 >
+                  <mat-icon aria-hidden="true">calendar_add_on</mat-icon>
                   Book
                 </a>
               </div>
@@ -120,6 +124,7 @@
               @if (hasFilters()) {
                 <p>No services match your filters.</p>
                 <button matButton="outlined" type="button" (click)="clearFilters()">
+                  <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
                   Clear filters
                 </button>
               } @else {
