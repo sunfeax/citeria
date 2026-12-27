@@ -7,7 +7,7 @@ Citeria is a booking platform: specialists publish services and working hours, c
 - `apps/frontend`: Angular single-page application
 - `apps/backend`: Spring Boot REST API
 - `docs/API.md`: API contract and seed accounts
-- `docs/angular-roadmap.md`: project plan
+- `docs/pre-deploy-tasks.md`: project plan
 
 ## Running locally
 

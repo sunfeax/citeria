@@ -17,6 +17,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 | Email registration | Signs the user in immediately, without a trip to the login page |
 | Specialist onboarding | Optional. An empty state on My services suggests adding an offering and working hours; a specialist can do nothing |
 | Account roles | One account, one role. Specialists do not book other specialists |
+| Bookings page | One list with status and date filters for both roles; no Upcoming/Past tabs and no week board in version 1 |
 | Specialist profile | Optional "About" text |
 | Payment | Demo payment in version 1, clearly labeled; Stripe sandbox after launch |
 | Google registration | After launch: the Google button behaves the same on login and register, and nothing is saved until a prefilled form is submitted. Until then new Google users become clients |
@@ -38,22 +39,25 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 
 ## 2. My bookings
 
-- [ ] Client page with Upcoming and Past tabs, cards grouped by date, pagination. `GET /appointments?status&from&to`
-- [ ] Card actions by status: pay with time left, waiting for confirmation, cancel.
-- [ ] Demo payment, clearly labeled. `POST /appointments/{id}/pay`
+- [x] One page for both roles: list with status and date filters, sorting, pagination. `GET /appointments?status&from&to`
+- [x] Card actions by role and status: pay before the deadline, cancel; accept, decline, mark as done.
+- [x] Sidebar badge with the number of bookings waiting for the user.
+- [x] Demo payment, clearly labeled. `POST /appointments/{id}/pay`
 
 ## 3. Specialist pages
 
-- [ ] Sidebar by role. Client: Find specialists, My bookings. Specialist: Bookings, My services.
-- [ ] Bookings: incoming requests with accept and reject on top, then a real week board; a day list on phones. Specialist marks visits as completed.
-- [ ] My services: list including inactive, create, edit, deactivate, restore. Empty state suggests the first offering and working hours.
-- [ ] Working hours by weekday on the same page. `GET/POST/PATCH/DELETE /working-hours`
+- [x] Sidebar by role. Client: Find specialists, My bookings. Specialist: My bookings, My services.
+- [x] My services: list including inactive, create, edit, deactivate, restore. Empty state suggests the first offering and working hours.
+- [x] Working hours by weekday on the same page. `GET/POST/PATCH/DELETE /working-hours`
 
 ## 4. Finish the product
 
 - [ ] Email registration signs the user in. The backend already returns a session; the frontend needs to start it. Clients go to the catalog or return path; specialists go to My services.
-- [ ] Mobile navigation: the sidebar takes 280 px on phones. Put it behind a menu button.
-- [ ] Remove dead ends until the features exist: "Forgot password", "Messages", "Help".
+- [x] Mobile navigation: a bottom bar on phones.
+- [ ] Remove the disabled "Messages" item until chat exists.
+- [ ] Use one support address: the forgot password page and the FAQ show different ones.
+- [ ] Not found page for unknown URLs.
+- [ ] Show booking times in the booking time zone. My bookings uses the browser time zone, the booking panel does not.
 - [ ] Normalize `HttpErrorResponse` into one app error type.
 - [ ] Global interceptor: 5xx, network errors and 403 show a toast.
 
@@ -65,6 +69,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 - [ ] Set `app.cors.allowed-origin` for the production origin, or remove CORS there since the API is same-origin.
 - [ ] Remove `/h2-console/**` from the `permitAll` list. H2 is not used.
 - [ ] Close Swagger in production.
+- [ ] Rate limit `POST /auth/google` together with login and registration.
 - [ ] Remove the default datasource username from `application.properties`.
 - [ ] Fix `EXPOSE 8080` in the backend Dockerfile. The app listens on `8082`.
 - [ ] Set `APP_BOOKING_ZONE`. It defaults to `UTC`.
@@ -74,7 +79,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 - [ ] Set `baseUrl` in `environment.prod.ts` to `/api`. It still points to `api.citeria.com`.
 - [ ] Production compose on the VPS, without Adminer.
 - [ ] Reverse proxy: HTTPS, `/api` to the backend, `X-Forwarded-For`, and static frontend with fallback to `index.html`.
-- [ ] Production secrets: `APP_JWT_SECRET`, database password, `GOOGLE_CLIENT_ID`.
+- [ ] New production secrets, never the values from `.example.env`: `APP_JWT_SECRET`, database password, `GOOGLE_CLIENT_ID`.
 - [ ] Scheduled Postgres backups with one tested restore. Avatars live in the database, so they are covered too.
 - [ ] CI: build and lint both apps on push.
 - [ ] Google: end-to-end check with the real Client ID, production origin in Google Cloud Console, OAuth app moved from Testing to Production.

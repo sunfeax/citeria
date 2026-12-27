@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { accessGuard } from './core/guards/access.guard';
+import { specialistGuard } from './core/guards/specialist.guard';
 import { MainLayoutComponent } from './shared/layout/main-layout/main-layout.component';
 import { SidebarLayoutComponent } from './shared/layout/sidebar-layout/sidebar-layout.component';
 
@@ -43,6 +44,15 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/appointment/pages/bookings/bookings.component').then(
             m => m.BookingsComponent,
+          ),
+      },
+      {
+        path: 'my-services',
+        title: 'My services — Citeria',
+        canActivate: [accessGuard, specialistGuard],
+        loadComponent: () =>
+          import('./features/cabinet/pages/my-services/my-services.component').then(
+            m => m.MyServicesComponent,
           ),
       },
       {

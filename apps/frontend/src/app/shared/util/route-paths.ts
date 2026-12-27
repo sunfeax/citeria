@@ -8,6 +8,7 @@ export const routePaths = {
   specialists: '/specialists',
   help: '/help',
   bookings: '/bookings',
+  myServices: '/my-services',
 };
 
 export const publicRoutePaths: readonly string[] = [

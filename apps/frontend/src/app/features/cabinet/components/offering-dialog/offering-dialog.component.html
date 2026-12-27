@@ -1,0 +1,60 @@
+<h2 mat-dialog-title>{{ offering ? 'Edit service' : 'Add a service' }}</h2>
+
+<form [formRoot]="offeringForm">
+  <mat-dialog-content>
+    <div class="offering-form">
+      <mat-form-field class="offering-form__wide">
+        <mat-label>Name</mat-label>
+        <input matInput [formField]="offeringForm.name" autocomplete="off" />
+        <mat-error>{{ getFieldError(offeringForm.name()) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field class="offering-form__wide">
+        <mat-label>Description (optional)</mat-label>
+        <textarea matInput rows="4" [formField]="offeringForm.description"></textarea>
+        <mat-hint align="end">
+          {{ model().description.length }} / {{ descriptionMaxLength }}
+        </mat-hint>
+        <mat-error>{{ getFieldError(offeringForm.description()) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Duration, minutes</mat-label>
+        <input
+          matInput
+          type="number"
+          inputmode="numeric"
+          step="5"
+          [formField]="offeringForm.durationMinutes"
+        />
+        <mat-error>{{ getFieldError(offeringForm.durationMinutes()) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Price, {{ currency }}</mat-label>
+        <input
+          matInput
+          type="number"
+          inputmode="decimal"
+          step="0.01"
+          [formField]="offeringForm.priceAmount"
+        />
+        <mat-error>{{ getFieldError(offeringForm.priceAmount()) }}</mat-error>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" [matDialogClose]="undefined">Cancel</button>
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="!offeringForm().dirty() || offeringForm().submitting()"
+    >
+      @if (offeringForm().submitting()) {
+        <mat-progress-spinner mode="indeterminate" diameter="20" />
+      }
+      {{ offering ? 'Save changes' : 'Add service' }}
+    </button>
+  </mat-dialog-actions>
+</form>

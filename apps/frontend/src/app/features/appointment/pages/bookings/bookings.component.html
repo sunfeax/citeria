@@ -131,9 +131,15 @@
                 </button>
               } @else {
                 <p>You have no bookings yet.</p>
-                <a matButton="filled" [routerLink]="routePaths.offerings">
-                  Find a specialist
-                </a>
+                @if (isSpecialist()) {
+                  <a matButton="filled" [routerLink]="routePaths.myServices">
+                    Manage my services
+                  </a>
+                } @else {
+                  <a matButton="filled" [routerLink]="routePaths.offerings">
+                    Find a specialist
+                  </a>
+                }
               }
             </li>
           }

@@ -27,6 +27,7 @@ import { DialogService } from '../../../../shared/services/dialog.service';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { provideAppDateAdapter } from '../../../../shared/util/app-date-adapter';
 import { routePaths } from '../../../../shared/util/route-paths';
+import { UserType } from '../../../auth/models/user-type';
 import { SessionStore } from '../../../auth/session.store';
 import {
   Appointment,
@@ -118,6 +119,10 @@ export class BookingsComponent {
     to: this.rangeStart() ? this.endOfDay(this.rangeEnd() ?? this.rangeStart()!) : '',
     sort: this.sort(),
   }));
+
+  protected readonly isSpecialist = computed(
+    () => this.sessionStore.user()?.type === UserType.SPECIALIST,
+  );
 
   readonly hasFilters = computed(() => {
     const { status, from, to } = this.filters();

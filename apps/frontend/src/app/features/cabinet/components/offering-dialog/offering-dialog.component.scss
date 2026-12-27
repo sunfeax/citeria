@@ -1,0 +1,18 @@
+@use 'breakpoints' as bp;
+
+.offering-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8) var(--space-20);
+  padding-top: var(--space-8);
+}
+
+@include bp.up(600px) {
+  .offering-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .offering-form__wide {
+    grid-column: 1 / -1;
+  }
+}

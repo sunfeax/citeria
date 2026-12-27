@@ -4,6 +4,7 @@ const returnPaths: readonly string[] = [
   routePaths.offerings,
   routePaths.profile,
   routePaths.bookings,
+  routePaths.myServices,
 ];
 
 export function authReturnUrl(value: string | null): string {

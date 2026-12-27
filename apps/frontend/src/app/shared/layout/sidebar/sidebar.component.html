@@ -17,7 +17,7 @@
     </button>
   </header>
   <nav>
-    @for (item of sidebarData; track item.label) {
+    @for (item of sidebarData(); track item.label) {
       <a
         [routerLink]="item.path"
         routerLinkActive="active"

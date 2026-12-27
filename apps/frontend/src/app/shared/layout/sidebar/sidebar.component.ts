@@ -28,7 +28,10 @@ export class SidebarComponent {
   readonly themeService = inject(ThemeService);
 
   /** DATA */
-  sidebarData = SIDEBAR_CONFIG;
+  protected readonly sidebarData = computed(() => {
+    const type = this.sessionStore.user()?.type;
+    return SIDEBAR_CONFIG.filter(item => !item.userType || item.userType === type);
+  });
   protected readonly routePaths = routePaths;
   isExpandedSidebar = signal<boolean>(true);
   protected readonly displayName = computed(() => {

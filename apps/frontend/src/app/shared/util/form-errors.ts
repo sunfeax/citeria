@@ -3,7 +3,9 @@ import {
   EmailValidationError,
   FieldTree,
   MaxLengthValidationError,
+  MaxValidationError,
   MinLengthValidationError,
+  MinValidationError,
   PatternValidationError,
   RequiredValidationError,
   ValidationError,
@@ -21,6 +23,8 @@ export function getFieldError(field: { errors(): readonly ValidationError[] }): 
     return `Must be at least ${error.minLength} characters`;
   if (error instanceof MaxLengthValidationError)
     return `Must be at most ${error.maxLength} characters`;
+  if (error instanceof MinValidationError) return `Must be at least ${error.min}`;
+  if (error instanceof MaxValidationError) return `Must be at most ${error.max}`;
   if (error instanceof EmailValidationError) return 'Invalid email address';
   if (error instanceof PatternValidationError) return 'Invalid format';
   return error?.message ?? '';

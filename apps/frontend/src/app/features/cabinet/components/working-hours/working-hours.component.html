@@ -1,0 +1,78 @@
+<section class="hours" aria-labelledby="hours-title">
+  <header class="hours__header">
+    <h2 id="hours-title">Working hours</h2>
+    @if (timeZone(); as zone) {
+      <p>Clients can book free times within these hours. Time zone: {{ zone }}</p>
+    }
+  </header>
+
+  @if (scheduleRes.error()) {
+    <div class="hours__state" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <p>Unable to load working hours right now.</p>
+      <button matButton="outlined" type="button" (click)="scheduleRes.reload()">
+        Retry
+      </button>
+    </div>
+  } @else if (scheduleRes.hasValue()) {
+    @if (!hasWorkingDay()) {
+      <p class="hours__notice">
+        <mat-icon aria-hidden="true">event_busy</mat-icon>
+        Clients can't book you yet. Turn on at least one day and save.
+      </p>
+    }
+
+    <form [formRoot]="hoursForm">
+      <ul class="hours__days">
+        @for (row of hoursForm.days; track row.day().value(); let index = $index) {
+          <li class="hours__day">
+            <mat-slide-toggle [formField]="row.isWorking">
+              <span class="hours__day-name">{{ week[index].label }}</span>
+            </mat-slide-toggle>
+            @if (row.isWorking().value()) {
+              <div class="hours__times">
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label>From</mat-label>
+                  <input
+                    matInput
+                    type="time"
+                    [formField]="row.startTime"
+                    [attr.aria-label]="week[index].label + ' from'"
+                  />
+                  <mat-error>{{ getFieldError(row.startTime()) }}</mat-error>
+                </mat-form-field>
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label>To</mat-label>
+                  <input
+                    matInput
+                    type="time"
+                    [formField]="row.endTime"
+                    [attr.aria-label]="week[index].label + ' to'"
+                  />
+                  <mat-error>{{ getFieldError(row.endTime()) }}</mat-error>
+                </mat-form-field>
+              </div>
+            } @else {
+              <span class="hours__closed">Closed</span>
+            }
+          </li>
+        }
+      </ul>
+
+      <div class="hours__actions">
+        <button
+          matButton="filled"
+          type="submit"
+          [disabled]="!hoursForm().dirty() || hoursForm().submitting()"
+        >
+          @if (hoursForm().submitting()) {
+            <mat-progress-spinner mode="indeterminate" diameter="20" />
+          }
+          Save working hours
+        </button>
+      </div>
+    </form>
+  } @else {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading working hours" />
+  }
+</section>

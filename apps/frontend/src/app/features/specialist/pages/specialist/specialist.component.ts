@@ -17,18 +17,8 @@ import { map } from 'rxjs';
 import { avatarUrl } from '../../../../shared/util/avatar-url';
 import { routePaths } from '../../../../shared/util/route-paths';
 import { BookingPanelComponent } from '../../components/booking-panel/booking-panel.component';
-import { DayOfWeek } from '../../models/specialist-detail';
+import { WEEK } from '../../data/week';
 import { SpecialistService } from '../../services/specialist.service';
-
-const WEEK: { day: DayOfWeek; label: string }[] = [
-  { day: 'MONDAY', label: 'Monday' },
-  { day: 'TUESDAY', label: 'Tuesday' },
-  { day: 'WEDNESDAY', label: 'Wednesday' },
-  { day: 'THURSDAY', label: 'Thursday' },
-  { day: 'FRIDAY', label: 'Friday' },
-  { day: 'SATURDAY', label: 'Saturday' },
-  { day: 'SUNDAY', label: 'Sunday' },
-];
 
 @Component({
   selector: 'app-specialist',
