@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - run: npm ci
+      - run: npx prettier --check src
+      - run: npm run lint
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: citeria
+          POSTGRES_USER: citeria
+          POSTGRES_PASSWORD: citeria
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U citeria"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/backend
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/citeria
+      SPRING_DATASOURCE_USERNAME: citeria
+      SPRING_DATASOURCE_PASSWORD: citeria
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Generate a signing key for the tests
+        run: echo "APP_JWT_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+      - run: ./mvnw -B verify
+
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t citeria-backend apps/backend
+      - run: docker build -t citeria-web -f apps/frontend/Dockerfile .
+      - run: docker run --rm -e SITE_DOMAIN=localhost citeria-web caddy validate --config /etc/caddy/Caddyfile
