@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
@@ -35,6 +36,7 @@ interface BookingDay {
 @Component({
   selector: 'app-booking-panel',
   imports: [
+    CurrencyPipe,
     MatButton,
     MatButtonToggle,
     MatButtonToggleGroup,

@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -22,7 +23,14 @@ import { SpecialistService } from '../../services/specialist.service';
 
 @Component({
   selector: 'app-specialist',
-  imports: [RouterLink, MatButton, MatIcon, MatProgressBar, BookingPanelComponent],
+  imports: [
+    CurrencyPipe,
+    RouterLink,
+    MatButton,
+    MatIcon,
+    MatProgressBar,
+    BookingPanelComponent,
+  ],
   templateUrl: './specialist.component.html',
   styleUrl: './specialist.component.scss',
 })

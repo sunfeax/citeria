@@ -68,6 +68,7 @@ components:
   states: hover, focus-visible, disabled, busy (mat-progress-spinner inside the button, button disabled)
   input: { use: 'mat-form-field appearance outline', height: 48px, text: 14px, radius: 12 }
   filter-field: { height: 40px, radius: 24 }             # catalog filter bar
+  filter-toggle: { use: 'outlined round icon button (tune) to the right of the search field', shown: below 600px only, behavior: 'opens the other filters in full-width rows below', applied: 'icon and outline in --color-primary, aria-label "Filters, applied"' }
   card: { bg: surface, radius: 24, padding: --space-24, form-padding: --space-32, border: none, shadow: none }
   inset-panel: { radius: 12, padding: --space-24 }       # e.g. danger zone inside a card
   inactive-group: { use: 'inset-panel under the active list', bg: surface-muted, header: 'visibility_off icon + title with count + one-line explanation', items: --color-text-muted }
@@ -93,6 +94,7 @@ components:
   date-range: { use: 'mat-date-range-input + mat-date-range-picker inside a filter-field', behavior: 'one click on a day filters by that day, a second click completes a range; opens on click of the field or the icon', display: 'd MMM y via provideAppDateAdapter() and MAT_DATE_FORMATS (shared/util/app-date-adapter.ts)', separator: em dash, start and end share the field width equally, empty: no placeholder }
   table: { use: card list, mat-table is not used until a screen needs sortable columns }
   paginator: { use: mat-paginator, below 600px: 'one row: outlined round previous/next buttons at the edges, range label centered, page size hidden', from 600px: 'page size on the left, range label and buttons on the right' }
+  price-duration: { style: 'price and duration share size, 600 weight and --color-text', price: 'currency pipe with the offering currency (€35.00)', duration: '20px schedule icon + "60 min"', size: 'catalog card 20px below 600px, 16px above; service list 16px', layout: 'catalog card below 600px: price left, duration right, above a full-width button', gap-to-button: '--space-16 when the button is below' }
 ---
 
 ## Rules
@@ -108,7 +110,7 @@ components:
 - Put component dimensions (avatar, sidebar, grid tracks) in a local custom property, e.g. `--avatar-size`.
 - Tints are `color-mix(in srgb, var(--color-x) N%, var(--color-surface))`, never a new hex.
 - Reuse a pattern from another feature by extracting it to `shared/components/` on its second use.
-- List filters on phones: two controls share a row in two columns, the date range takes the full width below; from `bp.up(600px)` they sit in one auto-fit row.
+- List filters on phones: with a search field, the other filters are hidden behind `filter-toggle`; without one, two controls share a row in two columns and the date range takes the full width below. From `bp.up(600px)` all filters are visible in one auto-fit grid.
 - Clickable card: the title is the link and its `::after` covers the card (`position: absolute; inset: 0`); other controls in the card sit above it with `position: relative`. On hover the title turns `--color-primary`; the focus ring outlines the whole card via `:has(:focus-visible)`.
 - Changing the page of a list scrolls to the top of the list instantly, without smooth scrolling.
 

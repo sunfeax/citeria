@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import {
   Component,
   ElementRef,
@@ -9,7 +10,7 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatPrefix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -33,8 +34,10 @@ type OfferingPage = PageableContent<OfferingList>;
 @Component({
   selector: 'app-offering',
   imports: [
+    CurrencyPipe,
     RouterLink,
     MatButton,
+    MatIconButton,
     MatFormField,
     MatPrefix,
     MatInput,
@@ -61,6 +64,7 @@ export class OfferingComponent {
   readonly priceSlider = { min: 0, max: 500, step: 10 } as const;
   readonly minPrice = signal<number>(this.priceSlider.min);
   readonly maxPrice = signal<number>(this.priceSlider.max);
+  readonly areControlsOpen = signal(false);
   readonly active = signal<boolean>(true);
   readonly isAdmin = computed(() => this.sessionStore.user()?.role === UserRole.ADMIN);
   readonly sortOptions = [
@@ -94,6 +98,14 @@ export class OfferingComponent {
     const { search, minPrice, maxPrice, active } = this.filters();
     return search !== '' || minPrice !== null || maxPrice !== null || !active;
   });
+
+  readonly hasCustomControls = computed(
+    () =>
+      this.minPrice() !== this.priceSlider.min ||
+      this.maxPrice() !== this.priceSlider.max ||
+      !this.active() ||
+      this.sort() !== this.sortOptions[0].value,
+  );
 
   private readonly listTop = viewChild.required<ElementRef<HTMLElement>>('listTop');
   readonly page = linkedSignal({ source: this.filters, computation: () => 0 });

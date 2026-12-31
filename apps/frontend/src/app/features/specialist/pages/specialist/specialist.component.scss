@@ -160,23 +160,32 @@ mat-progress-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-12);
+  gap: var(--space-16) var(--space-12);
 }
 
 .service__price {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-8);
-  color: var(--color-text-muted);
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--color-text);
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 
   strong {
-    color: var(--color-text);
-    font-size: var(--font-size-16);
+    font-weight: inherit;
   }
+}
 
-  small {
-    font-size: var(--font-size-14);
+.service__duration {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+
+  mat-icon {
+    width: var(--icon-size-20);
+    height: var(--icon-size-20);
+    font-size: var(--icon-size-20);
   }
 }
 

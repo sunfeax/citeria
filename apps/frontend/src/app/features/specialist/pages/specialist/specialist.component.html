@@ -72,9 +72,12 @@
                     <div class="service__side">
                       <span class="service__price">
                         <strong>
-                          {{ offering.priceAmount }} {{ offering.currency }}
+                          {{ offering.priceAmount | currency: offering.currency }}
                         </strong>
-                        <small>{{ offering.durationMinutes }} min</small>
+                        <span class="service__duration">
+                          <mat-icon aria-hidden="true">schedule</mat-icon>
+                          {{ offering.durationMinutes }} min
+                        </span>
                       </span>
                       <button
                         matButton="outlined"

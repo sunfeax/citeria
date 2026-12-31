@@ -25,8 +25,8 @@
       <div class="booking__summary">
         <p class="booking__service">{{ offering.name }}</p>
         <p class="booking__meta">
-          {{ offering.durationMinutes }} min · {{ offering.priceAmount }}
-          {{ offering.currency }}
+          {{ offering.durationMinutes }} min ·
+          {{ offering.priceAmount | currency: offering.currency }}
         </p>
       </div>
     }
