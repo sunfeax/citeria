@@ -24,7 +24,7 @@
 
 ## Try it in one click
 
-Open the [login page](https://citeria.sunfeax.com/login) and select **Try as a client** or **Try as a specialist**. You get your own account with sample bookings, no sign-up needed, and can switch between the two roles at any time.
+Open the [home page](https://citeria.sunfeax.com), select **Try the demo** and choose a client or specialist account. You get your own account with sample bookings, no sign-up needed, and can switch between the two roles at any time.
 
 The people in the catalog are fictional and reply by themselves, so you can walk through a whole booking alone. Payments are simulated. Google sign-in and sign-up by email work too. Every account is deleted after 24 hours.
 
@@ -171,7 +171,7 @@ You need Docker, and Node.js 24 with npm for the frontend.
    npm start
    ```
 
-4. Open `http://localhost:4200` and use a demo button on the login page, or one of the [test accounts](docs/API.md#seed-accounts-dev-profile).
+4. Open `http://localhost:4200` and select **Try the demo**, or one of the [test accounts](docs/API.md#seed-accounts-dev-profile).
 
 | Service | Address |
 |---|---|

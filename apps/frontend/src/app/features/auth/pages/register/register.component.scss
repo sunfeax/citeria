@@ -32,17 +32,21 @@
 .register-panel__header {
   display: grid;
   justify-items: start;
-  gap: var(--space-20);
+  gap: var(--space-12);
   margin-bottom: var(--space-32);
+
+  app-brand {
+    margin-bottom: var(--space-12);
+  }
 }
 
 .register-panel__title {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--font-size-40);
+  font-size: var(--font-size-30);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-display);
-  letter-spacing: var(--letter-spacing-display);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
 }
 
 .register-form {
@@ -101,15 +105,8 @@ mat-form-field {
   }
 }
 
-.form-label {
-  display: block;
-  color: var(--color-text);
-  font-size: var(--font-size-14);
-  font-weight: var(--font-weight-semibold);
-}
-
 .register-form__note {
-  margin: var(--space-12) 0 0;
+  margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-12);
   line-height: var(--line-height-relaxed);
@@ -118,6 +115,7 @@ mat-form-field {
 
 .type-toggle {
   @include choice-toggle.styles;
+  gap: var(--space-16);
   width: 100%;
 
   mat-button-toggle {
@@ -176,7 +174,7 @@ mat-form-field {
 
 @media (max-height: 850px) {
   .register-panel {
-    padding-block: var(--space-8);
+    padding-block: var(--space-16);
   }
 
   .register-panel__inner {
@@ -184,7 +182,15 @@ mat-form-field {
   }
 
   .register-panel__header {
-    gap: var(--space-4);
+    gap: var(--space-8);
     margin-bottom: var(--space-16);
+  }
+
+  .register-form {
+    row-gap: var(--space-12);
+  }
+
+  mat-form-field {
+    margin-bottom: calc(var(--space-8) * -1);
   }
 }

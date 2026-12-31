@@ -32,6 +32,7 @@ import {
   phoneRules,
 } from '../../../../shared/util/form-rules';
 import { UserType } from '../../models/user-type';
+import { DemoTriggerDirective } from '../../components/demo-dialog/demo-trigger.directive';
 import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
 import { AuthService } from '../../services/auth.service';
 import { GoogleIdentityService } from '../../services/google-identity.service';
@@ -42,6 +43,7 @@ import { getRegisterPayload } from './../../../../shared/util/payload-handler';
   selector: 'app-register',
   imports: [
     BrandComponent,
+    DemoTriggerDirective,
     FormField,
     FormRoot,
     GoogleSignInComponent,

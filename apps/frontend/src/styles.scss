@@ -425,6 +425,10 @@ button mat-progress-spinner {
 
 .multiline-tooltip {
   white-space: pre-line;
+
+  .mat-mdc-tooltip-surface {
+    border: var(--border-width-1) solid var(--color-border);
+  }
 }
 
 .app-snack-bar {

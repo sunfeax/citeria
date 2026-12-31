@@ -1,12 +1,10 @@
-<div class="auth-page">
-  <header class="auth-intro">
-    <h1 class="page-title page-title--display">Welcome back</h1>
-    <p class="page-lede">Log in to find specialists and manage your bookings.</p>
-  </header>
-
+<main class="auth-page">
   <div class="auth-card">
     <form [formRoot]="loginForm" class="auth-form">
-      <app-brand class="login-brand" />
+      <header class="auth-header">
+        <app-brand />
+        <h1 class="auth-header__title">Log in to your account</h1>
+      </header>
 
       <mat-form-field>
         <mat-label>Email</mat-label>
@@ -88,39 +86,12 @@
         <app-google-sign-in large />
       }
 
-      <section class="login-demo" aria-labelledby="login-demo-title">
-        <h2 id="login-demo-title" class="login-demo__title">Just looking around?</h2>
-        <p class="login-demo__text">
-          Get your own demo account with sample bookings. No sign-up, deleted after
-          {{ accountLifetimeHours }} hours.
-        </p>
-        <div class="login-demo__actions">
-          <button
-            matButton="outlined"
-            type="button"
-            class="btn-lg"
-            [disabled]="startingDemo() !== null"
-            (click)="startDemo(UserType.CLIENT)"
-          >
-            @if (startingDemo() === UserType.CLIENT) {
-              <mat-progress-spinner mode="indeterminate" diameter="20" />
-            }
-            Try as a client
-          </button>
-          <button
-            matButton="outlined"
-            type="button"
-            class="btn-lg"
-            [disabled]="startingDemo() !== null"
-            (click)="startDemo(UserType.SPECIALIST)"
-          >
-            @if (startingDemo() === UserType.SPECIALIST) {
-              <mat-progress-spinner mode="indeterminate" diameter="20" />
-            }
-            Try as a specialist
-          </button>
-        </div>
-      </section>
+      <p class="auth-switch">
+        Just looking around?
+        <button appDemoTrigger class="auth-link" [returnUrl]="returnUrl">
+          Try the demo
+        </button>
+      </p>
     </form>
   </div>
-</div>
+</main>

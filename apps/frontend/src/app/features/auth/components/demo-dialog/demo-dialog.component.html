@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>Try the demo</h2>
+
+<mat-dialog-content>
+  <div class="demo-dialog">
+    <p class="demo-dialog__text">
+      Get your own demo account with sample bookings. No sign-up needed.
+    </p>
+
+    <mat-button-toggle-group
+      class="demo-dialog__type"
+      [value]="type()"
+      [disabled]="isStarting()"
+      hideSingleSelectionIndicator
+      aria-label="Demo account type"
+      aria-describedby="demo-dialog-description"
+      (change)="type.set($event.value)"
+    >
+      <mat-button-toggle [value]="UserType.CLIENT">Client</mat-button-toggle>
+      <mat-button-toggle [value]="UserType.SPECIALIST">Specialist</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <p id="demo-dialog-description" class="demo-dialog__text" aria-live="polite">
+      {{ typeDescription() }}
+    </p>
+    <p class="demo-dialog__note">
+      You can switch between the roles at any time. The account and its data are deleted
+      after {{ accountLifetimeHours }} hours.
+    </p>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton="text" type="button" matDialogClose [disabled]="isStarting()">
+    Cancel
+  </button>
+  <button matButton="filled" type="button" [disabled]="isStarting()" (click)="start()">
+    @if (isStarting()) {
+      <mat-progress-spinner mode="indeterminate" diameter="20" />
+    }
+    Start demo
+  </button>
+</mat-dialog-actions>

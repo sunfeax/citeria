@@ -71,7 +71,7 @@ The backend runs with the `demo` profile: a fictional catalog, personal demo acc
 
 ## Check after a deployment
 
-- Both demo buttons work, and the role switch opens the other account.
+- **Try the demo** works for both roles, and the role switch opens the other account.
 - As a client: book a visit, wait for it to be accepted, pay.
 - As a specialist: accept a request, wait for the payment, mark the visit as done.
 - Sign-up by email works; a new Google user sees the account type dialog.

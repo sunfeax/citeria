@@ -1,0 +1,31 @@
+@use 'choice-toggle';
+
+.demo-dialog {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.demo-dialog__type {
+  @include choice-toggle.styles;
+  width: 100%;
+
+  mat-button-toggle {
+    flex: 1;
+  }
+}
+
+.demo-dialog__text,
+.demo-dialog__note {
+  margin: 0;
+  line-height: var(--line-height-relaxed);
+}
+
+.demo-dialog__text {
+  color: var(--color-text-soft);
+  font-size: var(--font-size-14);
+}
+
+.demo-dialog__note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-12);
+}

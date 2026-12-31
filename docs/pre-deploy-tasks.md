@@ -10,7 +10,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 |---|---|
 | Hosting | One VPS: Docker Compose, Postgres and a reverse proxy with automatic HTTPS |
 | API domain | Same origin as the frontend, under `/api` |
-| Demo data | The `demo` profile: 20 fictional specialists nobody can sign in to. A visitor gets a personal demo account in one click from the login page, as a client or a specialist, and can switch roles; the fictional side replies by itself. No admin demo |
+| Demo data | The `demo` profile: 20 fictional specialists nobody can sign in to. A visitor gets a personal demo account through **Try the demo** on the home, login and register pages, as a client or a specialist, and can switch roles; the fictional side replies by itself. No admin demo |
 | Backups | None: migrations recreate the catalog, and visitor accounts live for 24 hours |
 | Data cleanup | Every visitor account, demo and registered, is deleted after 24 hours; the register page says so |
 | Public catalog | Guests browse active offerings; booking actions require login |
@@ -88,7 +88,7 @@ Domain: `https://citeria.sunfeax.com`, with the API at `https://citeria.sunfeax.
 - [x] CI on push: lint and build the frontend, test the backend, build both images.
 - [ ] Deployment from GitHub Actions: the job is written, the repository secrets are missing.
 - [ ] Google: sign-in works locally with the real Client ID. Left: production origin in Google Cloud Console, OAuth app moved from Testing to Production.
-- [ ] Smoke test in production: both demo buttons and the role switch, register, log in, browse, book, pay, cancel, upload an avatar, sign in with Google.
+- [ ] Smoke test in production: **Try the demo** for both roles and the role switch, register, log in, browse, book, pay, cancel, upload an avatar, sign in with Google.
 - [x] README for visitors: live demo, recordings, diagrams, engineering decisions and setup.
 
 # After launch

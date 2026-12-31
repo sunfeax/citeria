@@ -73,7 +73,8 @@ components:
   inactive-group: { use: 'inset-panel under the active list', bg: surface-muted, header: 'visibility_off icon + title with count + one-line explanation', items: --color-text-muted }
   inline-notice: { use: 'icon + one sentence inside a card', bg: status -soft, text: status color, radius: 12, padding: --space-12 --space-16 }
   demo-banner: { use: 'strip above page content for demo accounts', bg: --color-info-soft, text: --color-text 14px, icon: --color-info, action: 'one outlined button, below the text under 960px' }
-  login-demo: { use: 'inset-panel at the end of the login card', bg: surface-muted, actions: 'two stacked outlined .btn-lg without icons' }
+  demo-entry: { use: 'button[appDemoTrigger], opens the demo dialog with a client/specialist choice-toggle', home hero: 'outlined button next to the primary one, guests only', login and register: 'text line "Just looking around? Try the demo"' }
+  login-page: { use: 'one centered auth-card, max 440px, brand and section-title inside the card', also: forgot password }
   switch-row: { use: 'mat-slide-toggle + label, value or controls on the right', divider: --color-border-soft, off-state: 'outline and handle --color-text-muted (3:1 contrast)' }
   badge: { bg: status -soft, text: status color, radius: full, font: 12px / 500 }
   dialog: { use: DialogService + MatDialog, radius: 24 }
@@ -131,6 +132,7 @@ components:
 - `bp.up(1280px)`: side column layouts (profile avatar column), three-column forms.
 - Page container: `width: min(100%, var(--page-width))` with `--page-gutter` inline padding.
 - List pages with a paginator use `--space-24` bottom padding below 600px and `--space-80` from `bp.up(600px)`.
+- The home hero, including the calendar board, fits the first screen on laptops, tablets and most phones: row height and vertical padding scale with `svh`, and the user's booking is always fully visible. The board shows 4 hours on phones and 5 from `bp.up(600px)`.
 - Raw `@media` is allowed only for `hover`, `prefers-reduced-motion` and `max-height`.
 
 ## Accessibility

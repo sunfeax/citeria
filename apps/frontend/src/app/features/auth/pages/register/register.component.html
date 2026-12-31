@@ -3,39 +3,16 @@
     <div class="register-panel__inner">
       <header class="register-panel__header">
         <app-brand />
-        <h1 id="register-title" class="register-panel__title">Create your account</h1>
+        <h1 id="register-title" class="register-panel__title">Sign up</h1>
+        <p class="auth-switch">
+          Just looking around?
+          <button appDemoTrigger class="auth-link" [returnUrl]="returnUrl">
+            Try the demo
+          </button>
+        </p>
       </header>
 
       <form [formRoot]="registerForm" class="register-form">
-        <div class="register-form__wide register-form__account-type">
-          <span class="form-label">I'm joining as a</span>
-          <mat-button-toggle-group
-            class="type-toggle"
-            [formField]="registerForm.type"
-            hideSingleSelectionIndicator
-            aria-label="Account type"
-          >
-            <mat-button-toggle [value]="UserType.CLIENT">Client</mat-button-toggle>
-            <mat-button-toggle [value]="UserType.SPECIALIST">
-              Specialist
-            </mat-button-toggle>
-          </mat-button-toggle-group>
-          @if (getFieldError(registerForm.type()); as typeError) {
-            <p class="form-error">{{ typeError }}</p>
-          }
-        </div>
-
-        @if (isGoogleEnabled) {
-          <div class="register-form__wide">
-            <app-google-sign-in [type]="registerForm.type().value()" large />
-          </div>
-          <div class="auth-divider register-form__wide">
-            <div class="auth-divider__line"></div>
-            <span class="auth-divider__text">or sign up with email</span>
-            <div class="auth-divider__line"></div>
-          </div>
-        }
-
         <mat-form-field subscriptSizing="fixed">
           <mat-label>First name</mat-label>
           <input
@@ -61,7 +38,7 @@
         </mat-form-field>
 
         <mat-form-field class="register-form__contact" subscriptSizing="fixed">
-          <mat-label>Email address</mat-label>
+          <mat-label>Email</mat-label>
           <input
             matInput
             type="email"
@@ -73,7 +50,7 @@
         </mat-form-field>
 
         <mat-form-field class="register-form__contact" subscriptSizing="fixed">
-          <mat-label>Phone number (optional)</mat-label>
+          <mat-label>Phone (optional)</mat-label>
           <input
             matInput
             type="tel"
@@ -146,6 +123,23 @@
           <mat-error>{{ getFieldError(registerForm.confirmPassword()) }}</mat-error>
         </mat-form-field>
 
+        <div class="register-form__wide register-form__account-type">
+          <mat-button-toggle-group
+            class="type-toggle"
+            [formField]="registerForm.type"
+            hideSingleSelectionIndicator
+            aria-label="Account type"
+          >
+            <mat-button-toggle [value]="UserType.CLIENT">I'm a client</mat-button-toggle>
+            <mat-button-toggle [value]="UserType.SPECIALIST">
+              I'm a specialist
+            </mat-button-toggle>
+          </mat-button-toggle-group>
+          @if (getFieldError(registerForm.type()); as typeError) {
+            <p class="form-error">{{ typeError }}</p>
+          }
+        </div>
+
         <div class="register-form__wide">
           <button
             matButton="filled"
@@ -158,14 +152,25 @@
             }
             Create account
           </button>
-          <p class="register-form__note">
-            Citeria is a demo project: every account and its data are deleted after
-            {{ accountLifetimeHours }} hours.
-          </p>
         </div>
 
+        @if (isGoogleEnabled) {
+          <div class="auth-divider register-form__wide">
+            <div class="auth-divider__line"></div>
+            <span class="auth-divider__text">or sign up with Google</span>
+            <div class="auth-divider__line"></div>
+          </div>
+          <div class="register-form__wide">
+            <app-google-sign-in [type]="registerForm.type().value()" large />
+          </div>
+        }
+
+        <p class="register-form__note register-form__wide">
+          Demo project: accounts are deleted after {{ accountLifetimeHours }} hours.
+        </p>
+
         <p class="auth-switch register-form__wide">
-          Already have an account?
+          Have an account?
           <a
             [routerLink]="routePaths.login"
             [queryParams]="{ returnUrl: returnUrl }"

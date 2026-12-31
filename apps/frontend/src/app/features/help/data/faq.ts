@@ -92,7 +92,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         question: 'Can I try Citeria without signing up?',
         isPopular: true,
         answer:
-          'Yes. On the login page select Try as a client or Try as a specialist. You get your own demo account with sample bookings, and you can switch between the two roles at any time.',
+          'Yes. Select Try the demo on the home, login or sign-up page and choose a client or specialist account. You get your own demo account with sample bookings, and you can switch between the two roles at any time.',
       },
       {
         question: 'How long is my account kept?',

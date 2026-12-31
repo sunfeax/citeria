@@ -1,5 +1,6 @@
 @mixin styles {
   gap: var(--space-8);
+  padding-block: var(--border-width-1);
   border: 0;
   border-radius: 0;
   background: transparent;

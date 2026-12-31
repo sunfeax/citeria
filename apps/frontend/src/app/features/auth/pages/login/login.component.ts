@@ -13,14 +13,13 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { finalize, firstValueFrom } from 'rxjs';
-import { ACCOUNT_LIFETIME_HOURS } from '../../../../core/config/demo.config';
+import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../../shared/models/app-error';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { getFieldError } from '../../../../shared/util/form-errors';
 import { routePaths } from '../../../../shared/util/route-paths';
+import { DemoTriggerDirective } from '../../components/demo-dialog/demo-trigger.directive';
 import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
-import { UserType } from '../../models/user-type';
 import { AuthService } from '../../services/auth.service';
 import { GoogleIdentityService } from '../../services/google-identity.service';
 
@@ -28,6 +27,7 @@ import { GoogleIdentityService } from '../../services/google-identity.service';
   selector: 'app-login',
   imports: [
     BrandComponent,
+    DemoTriggerDirective,
     FormField,
     FormRoot,
     GoogleSignInComponent,
@@ -43,7 +43,6 @@ import { GoogleIdentityService } from '../../services/google-identity.service';
     MatProgressSpinner,
   ],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss',
 })
 export class LoginComponent {
   /** INJECTORS */
@@ -60,16 +59,11 @@ export class LoginComponent {
     inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'),
   );
 
-  /** DEMO */
-  readonly UserType = UserType;
-  readonly accountLifetimeHours = ACCOUNT_LIFETIME_HOURS;
-
   /** HELPERS */
   readonly getFieldError = getFieldError;
 
   /** STATE */
   isPasswordVisible = signal<boolean>(false);
-  startingDemo = signal<UserType | null>(null);
 
   /** FORM */
   loginModel = signal({ email: '', password: '' });
@@ -101,22 +95,4 @@ export class LoginComponent {
       },
     },
   );
-
-  /** ACTIONS */
-  startDemo(type: UserType): void {
-    this.startingDemo.set(type);
-    this.authService
-      .loginAsDemo({ type })
-      .pipe(finalize(() => this.startingDemo.set(null)))
-      .subscribe({
-        next: () => {
-          const home = homePath(type);
-          void this.router.navigateByUrl(
-            type === UserType.SPECIALIST ? home : (this.returnUrl ?? home),
-          );
-        },
-        error: err =>
-          this.snackbarService.requestError(err, 'Unable to start the demo right now.'),
-      });
-  }
 }
