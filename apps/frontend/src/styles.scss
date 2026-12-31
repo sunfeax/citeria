@@ -412,6 +412,15 @@ button.mat-mdc-button {
   --mat-button-outlined-container-height: 48px;
 }
 
+@supports (-moz-appearance: none) {
+  @media (max-resolution: 1dppx) {
+    .mdc-button > .mat-icon.mat-icon {
+      position: relative;
+      top: 0.5px;
+    }
+  }
+}
+
 .mdc-button__label:has(mat-progress-spinner) {
   display: inline-flex;
   align-items: center;
