@@ -10,7 +10,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
@@ -45,7 +45,6 @@ interface DayRow {
     MatFormField,
     MatIcon,
     MatInput,
-    MatLabel,
     MatProgressBar,
     MatProgressSpinner,
     MatSlideToggle,

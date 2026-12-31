@@ -1,3 +1,4 @@
+import { getCurrencySymbol } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import {
   form,
@@ -69,7 +70,8 @@ export class OfferingDialogComponent {
   // STATE
   protected readonly getFieldError = getFieldError;
   protected readonly descriptionMaxLength = 500;
-  protected readonly currency = this.offering?.currency ?? DEFAULT_CURRENCY;
+  private readonly currency = this.offering?.currency ?? DEFAULT_CURRENCY;
+  protected readonly currencySymbol = getCurrencySymbol(this.currency, 'narrow');
   protected readonly model = signal<OfferingFormModel>({
     name: this.offering?.name ?? '',
     description: this.offering?.description ?? '',

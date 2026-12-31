@@ -1,26 +1,37 @@
 <section class="my-services" aria-labelledby="my-services-title">
   <div class="my-services__container">
     <header class="my-services__header">
-      <h1 id="my-services-title" class="page-title">My services</h1>
+      <div class="my-services__title">
+        <h1 id="my-services-title" class="page-title">My services</h1>
+        @if (offerings().length; as count) {
+          <span class="count" [attr.aria-label]="count + ' in total'" role="img">
+            {{ count }}
+          </span>
+        }
+      </div>
       <p class="page-lede">Set what clients can book and when you work.</p>
     </header>
 
-    <section class="services-card" aria-labelledby="services-title">
+    <section class="services-card" aria-labelledby="active-services-title">
+      @if (offeringsRes.isLoading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading services" />
+      }
       <header class="services-card__header">
-        <h2 id="services-title">Services</h2>
+        <h2 id="active-services-title">Active</h2>
         @if (offerings().length) {
+          <span
+            class="count"
+            role="img"
+            [attr.aria-label]="activeOfferings().length + ' active'"
+          >
+            {{ activeOfferings().length }}
+          </span>
           <button matButton="filled" type="button" (click)="openForm(null)">
             <mat-icon aria-hidden="true">add</mat-icon>
             Add service
           </button>
         }
       </header>
-
-      <div class="services-card__progress">
-        @if (offeringsRes.isLoading()) {
-          <mat-progress-bar mode="indeterminate" aria-label="Loading services" />
-        }
-      </div>
 
       @if (offeringsRes.error()) {
         <div class="services-card__state" role="alert">
@@ -32,77 +43,17 @@
           </button>
         </div>
       } @else if (offerings().length) {
-        @if (!offerings()[0].isActive) {
-          <p class="services-card__hint">
+        <p class="services-card__hint">
+          @if (activeOfferings().length) {
+            Clients can find and book these in the catalog.
+          } @else {
             You have no active services, so clients can't find you in the catalog.
-          </p>
-        }
-        @for (group of groups(); track group.isActive) {
-          <div [class.inactive]="!group.isActive">
-            @if (!group.isActive) {
-              <header class="inactive__header">
-                <mat-icon aria-hidden="true">visibility_off</mat-icon>
-                <div>
-                  <h3>Inactive ({{ group.offerings.length }})</h3>
-                  <p>Hidden from the catalog. Restore a service to make it bookable.</p>
-                </div>
-              </header>
-            }
-            <ul class="services-card__list">
-              @for (offering of group.offerings; track offering.id) {
-                <li class="service" [class.service--inactive]="!offering.isActive">
-                  <div class="service__main">
-                    <h3>{{ offering.name }}</h3>
-                    @if (offering.description) {
-                      <p class="service__description">{{ offering.description }}</p>
-                    }
-                    <p class="service__meta">
-                      <mat-icon aria-hidden="true">schedule</mat-icon>
-                      {{ offering.durationMinutes }} min
-                    </p>
-                  </div>
-                  <div class="service__side">
-                    <strong class="service__price">
-                      {{ offering.priceAmount | currency: offering.currency }}
-                    </strong>
-                    <div class="service__actions">
-                      <button
-                        matButton="outlined"
-                        type="button"
-                        [attr.aria-label]="'Edit ' + offering.name"
-                        [disabled]="busyId() !== null"
-                        (click)="openForm(offering)"
-                      >
-                        <mat-icon aria-hidden="true">edit</mat-icon>
-                        Edit
-                      </button>
-                      <button
-                        matButton="outlined"
-                        type="button"
-                        [attr.aria-label]="
-                          (offering.isActive ? 'Deactivate ' : 'Restore ') + offering.name
-                        "
-                        [disabled]="busyId() !== null"
-                        (click)="
-                          offering.isActive ? deactivate(offering) : restore(offering)
-                        "
-                      >
-                        @if (busyId() === offering.id) {
-                          <mat-progress-spinner mode="indeterminate" diameter="18" />
-                        } @else {
-                          <mat-icon aria-hidden="true">
-                            {{ offering.isActive ? 'visibility_off' : 'restore' }}
-                          </mat-icon>
-                        }
-                        {{ offering.isActive ? 'Deactivate' : 'Restore' }}
-                      </button>
-                    </div>
-                  </div>
-                </li>
-              }
-            </ul>
-          </div>
-        }
+          }
+        </p>
+        <ng-container
+          [ngTemplateOutlet]="serviceList"
+          [ngTemplateOutletContext]="{ $implicit: activeOfferings() }"
+        />
       } @else if (offeringsRes.hasValue()) {
         <div class="services-card__state">
           <mat-icon aria-hidden="true">work</mat-icon>
@@ -115,6 +66,86 @@
       }
     </section>
 
+    @if (inactiveOfferings().length) {
+      <section class="services-card" aria-labelledby="inactive-services-title">
+        <header class="services-card__header">
+          <h2 id="inactive-services-title">Inactive</h2>
+          <span
+            class="count"
+            role="img"
+            [attr.aria-label]="inactiveOfferings().length + ' inactive'"
+          >
+            {{ inactiveOfferings().length }}
+          </span>
+        </header>
+        <p class="services-card__hint">
+          Hidden from the catalog. Restore a service to make it bookable.
+        </p>
+        <ng-container
+          [ngTemplateOutlet]="serviceList"
+          [ngTemplateOutletContext]="{ $implicit: inactiveOfferings() }"
+        />
+      </section>
+    }
+
     <app-working-hours />
   </div>
 </section>
+
+<ng-template #serviceList let-offerings>
+  @if (offerings.length) {
+    <ul class="services-card__list">
+      @for (offering of offerings; track offering.id) {
+        <li class="service">
+          <div class="service__main">
+            <h3>{{ offering.name }}</h3>
+            @if (offering.description) {
+              <p class="service__description">{{ offering.description }}</p>
+            }
+          </div>
+          <div class="service__side">
+            <p class="service__price">
+              <strong>
+                {{ offering.priceAmount | currency: offering.currency }}
+              </strong>
+              <span class="service__duration">
+                <mat-icon aria-hidden="true">schedule</mat-icon>
+                {{ offering.durationMinutes }} min
+              </span>
+            </p>
+            <div class="service__actions">
+              <button
+                matButton="outlined"
+                type="button"
+                [attr.aria-label]="'Edit ' + offering.name"
+                [disabled]="busyId() !== null"
+                (click)="openForm(offering)"
+              >
+                <mat-icon aria-hidden="true">edit</mat-icon>
+                Edit
+              </button>
+              <button
+                matButton="outlined"
+                type="button"
+                [attr.aria-label]="
+                  (offering.isActive ? 'Deactivate ' : 'Restore ') + offering.name
+                "
+                [disabled]="busyId() !== null"
+                (click)="offering.isActive ? deactivate(offering) : restore(offering)"
+              >
+                @if (busyId() === offering.id) {
+                  <mat-progress-spinner mode="indeterminate" diameter="18" />
+                } @else {
+                  <mat-icon aria-hidden="true">
+                    {{ offering.isActive ? 'visibility_off' : 'restore' }}
+                  </mat-icon>
+                }
+                {{ offering.isActive ? 'Deactivate' : 'Restore' }}
+              </button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</ng-template>

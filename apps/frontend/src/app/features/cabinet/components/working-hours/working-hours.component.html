@@ -27,13 +27,21 @@
       <ul class="hours__days">
         @for (row of hoursForm.days; track row.day().value(); let index = $index) {
           <li class="hours__day">
-            <mat-slide-toggle [formField]="row.isWorking">
-              <span class="hours__day-name">{{ week[index].label }}</span>
-            </mat-slide-toggle>
+            <mat-slide-toggle
+              [id]="'day-' + index"
+              [aria-labelledby]="'day-name-' + index"
+              [formField]="row.isWorking"
+            />
+            <label
+              class="hours__day-name"
+              [id]="'day-name-' + index"
+              [attr.for]="'day-' + index + '-button'"
+            >
+              {{ week[index].label }}
+            </label>
             @if (row.isWorking().value()) {
               <div class="hours__times">
                 <mat-form-field subscriptSizing="dynamic">
-                  <mat-label>From</mat-label>
                   <input
                     matInput
                     type="time"
@@ -42,8 +50,8 @@
                   />
                   <mat-error>{{ getFieldError(row.startTime()) }}</mat-error>
                 </mat-form-field>
+                <span class="hours__separator" aria-hidden="true">–</span>
                 <mat-form-field subscriptSizing="dynamic">
-                  <mat-label>To</mat-label>
                   <input
                     matInput
                     type="time"
@@ -53,8 +61,6 @@
                   <mat-error>{{ getFieldError(row.endTime()) }}</mat-error>
                 </mat-form-field>
               </div>
-            } @else {
-              <span class="hours__closed">Closed</span>
             }
           </li>
         }

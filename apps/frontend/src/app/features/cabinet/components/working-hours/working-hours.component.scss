@@ -47,39 +47,49 @@
 }
 
 .hours__day {
-  --day-width: 160px;
-  --row-height: 72px;
+  --row-height: 64px;
   display: grid;
+  grid-template-areas:
+    'name toggle'
+    'times times';
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-12);
+  column-gap: var(--space-12);
   min-height: var(--row-height);
-  padding-block: var(--space-12);
+  padding-block: var(--space-16);
   border-top: var(--border-width-1) solid var(--color-border-soft);
 }
 
 mat-slide-toggle {
-  --mat-slide-toggle-label-text-size: var(--font-size-14);
-  --mat-slide-toggle-label-text-weight: var(--font-weight-medium);
-  --mat-slide-toggle-label-text-tracking: normal;
+  grid-area: toggle;
   --mat-slide-toggle-track-outline-color: var(--color-text-muted);
   --mat-slide-toggle-unselected-handle-color: var(--color-text-muted);
 }
 
 .hours__day-name {
-  padding-inline-start: var(--space-8);
+  grid-area: name;
+  font-size: var(--font-size-16);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
 }
 
 .hours__times {
+  --time-height: 40px;
   display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-12);
+  grid-area: times;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+
+  mat-form-field {
+    --mat-form-field-container-height: var(--time-height);
+    --mat-form-field-container-vertical-padding: var(--space-8);
+  }
 }
 
-.hours__closed {
+.hours__separator {
   color: var(--color-text-muted);
-  font-size: var(--font-size-14);
+  line-height: var(--time-height);
 }
 
 .hours__actions {
@@ -102,18 +112,15 @@ mat-slide-toggle {
   }
 }
 
-@include bp.up(600px) {
+@include bp.up(960px) {
   .hours__day {
     --times-width: 340px;
-    grid-template-columns: var(--day-width) minmax(0, var(--times-width));
-    justify-content: space-between;
+    grid-template-areas: 'toggle name times';
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, var(--times-width));
+    padding-block: var(--space-12);
   }
 
   .hours__times {
-    grid-column: auto;
-  }
-
-  .hours__closed {
-    text-align: end;
+    margin-top: 0;
   }
 }

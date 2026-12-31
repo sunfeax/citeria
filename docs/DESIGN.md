@@ -71,12 +71,13 @@ components:
   filter-toggle: { use: 'outlined round icon button (tune) to the right of the search field', shown: below 600px only, behavior: 'opens the other filters in full-width rows below', applied: 'icon and outline in --color-primary, aria-label "Filters, applied"' }
   card: { bg: surface, radius: 24, padding: --space-24, form-padding: --space-32, border: none, shadow: none }
   inset-panel: { radius: 12, padding: --space-24 }       # e.g. danger zone inside a card
-  inactive-group: { use: 'inset-panel under the active list', bg: surface-muted, header: 'visibility_off icon + title with count + one-line explanation', items: --color-text-muted }
+  service-groups: { use: 'one card per state (Active, Inactive) with identical styles', header: 'section-title + count, one-line explanation below', items: 'no status badges', inactive: 'card is rendered only when it has items' }
+  count: { use: 'number next to a heading', radius: full, size: '28px with 14px text next to a section title, 40px with 20px text next to a page title', bg: 'surface-muted on cards, surface on the page', text: --color-text-soft }
   inline-notice: { use: 'icon + one sentence inside a card', bg: status -soft, text: status color, radius: 12, padding: --space-12 --space-16 }
   demo-banner: { use: 'strip above page content for demo accounts', bg: --color-info-soft, text: --color-text 14px, icon: --color-info, action: 'one outlined button, below the text under 960px' }
   demo-entry: { use: 'button[appDemoTrigger], opens the demo dialog with a client/specialist choice-toggle', home hero: 'outlined button next to the primary one, guests only', login and register: 'text line "Just looking around? Try the demo"' }
   login-page: { use: 'one centered auth-card, max 440px, brand and section-title inside the card', also: forgot password }
-  switch-row: { use: 'mat-slide-toggle + label, value or controls on the right', divider: --color-border-soft, off-state: 'outline and handle --color-text-muted (3:1 contrast)' }
+  switch-row: { use: 'mat-slide-toggle + label', below 960px: 'label left, toggle right, controls in a full-width row below', from 960px: 'toggle and label left, controls right', off: 'controls are hidden, no status text', divider: --color-border-soft, off-state: 'outline and handle --color-text-muted (3:1 contrast)' }
   badge: { bg: status -soft, text: status color, radius: full, font: 12px / 500 }
   dialog: { use: DialogService + MatDialog, radius: 24 }
   form-dialog: { use: 'MatDialog with a feature component', width: 'min(36rem, 100vw - 2rem)', actions: 'text Cancel + one filled submit' }
@@ -95,7 +96,7 @@ components:
   date-range: { use: 'mat-date-range-input + mat-date-range-picker inside a filter-field', behavior: 'one click on a day filters by that day, a second click completes a range; opens on click of the field or the icon', display: 'd MMM y via provideAppDateAdapter() and MAT_DATE_FORMATS (shared/util/app-date-adapter.ts)', separator: em dash, start and end share the field width equally, empty: no placeholder }
   table: { use: card list, mat-table is not used until a screen needs sortable columns }
   paginator: { use: mat-paginator, below 600px: 'one row: outlined round previous/next buttons at the edges, range label centered, page size hidden', from 600px: 'page size on the left, range label and buttons on the right' }
-  price-duration: { style: 'price and duration share size, 600 weight and --color-text', price: 'currency pipe with the offering currency (€35.00)', duration: '20px schedule icon + "60 min"', size: 'catalog card 20px below 600px, 16px above; service list 16px', layout: 'catalog card below 600px: price left, duration right, above a full-width button', gap-to-button: '--space-16 when the button is below' }
+  price-duration: { style: 'price and duration share size, 600 weight and --color-text', price: 'currency pipe with the offering currency (€35.00)', duration: '20px schedule icon + "60 min"', size: 'catalog card 20px below 600px, 16px above; service lists 16px', layout: 'catalog card below 600px: price left, duration right, above a full-width button; My services below 960px: the same row above full-width actions', gap-to-button: '--space-16 when the button is below' }
 ---
 
 ## Rules

@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
@@ -23,6 +23,7 @@ import { MyOfferingService } from '../../services/my-offering.service';
     MatIcon,
     MatProgressBar,
     MatProgressSpinner,
+    NgTemplateOutlet,
     WorkingHoursComponent,
   ],
   templateUrl: './my-services.component.html',
@@ -50,13 +51,11 @@ export class MyServicesComponent {
   protected readonly offerings = computed(() =>
     this.offeringsRes.hasValue() ? this.offeringsRes.value() : [],
   );
-  protected readonly groups = computed(() =>
-    [true, false]
-      .map(isActive => ({
-        isActive,
-        offerings: this.offerings().filter(item => item.isActive === isActive),
-      }))
-      .filter(group => group.offerings.length > 0),
+  protected readonly activeOfferings = computed(() =>
+    this.offerings().filter(({ isActive }) => isActive),
+  );
+  protected readonly inactiveOfferings = computed(() =>
+    this.offerings().filter(({ isActive }) => !isActive),
   );
 
   // ACTIONS
