@@ -39,7 +39,7 @@
       </mat-form-field>
     </div>
 
-    <div class="bookings__progress">
+    <div #listTop class="bookings__progress">
       @if (isLoading()) {
         <mat-progress-bar mode="indeterminate" aria-label="Loading bookings" />
       }

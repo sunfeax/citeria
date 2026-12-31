@@ -91,6 +91,7 @@ components:
   nav-badge: { bg: --color-primary, text: --color-on-primary, size: --icon-size-20, radius: full, font: 12px / 500, use: 'count of items waiting for the user, hidden at 0', collapsed sidebar: 'absolute on the icon corner' }
   date-range: { use: 'mat-date-range-input + mat-date-range-picker inside a filter-field', behavior: 'one click on a day filters by that day, a second click completes a range; opens on click of the field or the icon', display: 'd MMM y via provideAppDateAdapter() and MAT_DATE_FORMATS (shared/util/app-date-adapter.ts)', separator: em dash, start and end share the field width equally, empty: no placeholder }
   table: { use: card list, mat-table is not used until a screen needs sortable columns }
+  paginator: { use: mat-paginator, below 600px: 'one row: outlined round previous/next buttons at the edges, range label centered, page size hidden', from 600px: 'page size on the left, range label and buttons on the right' }
 ---
 
 ## Rules
@@ -108,6 +109,7 @@ components:
 - Reuse a pattern from another feature by extracting it to `shared/components/` on its second use.
 - List filters on phones: two controls share a row in two columns, the date range takes the full width below; from `bp.up(600px)` they sit in one auto-fit row.
 - Clickable card: the title is the link and its `::after` covers the card (`position: absolute; inset: 0`); other controls in the card sit above it with `position: relative`. On hover the title turns `--color-primary`; the focus ring outlines the whole card via `:has(:focus-visible)`.
+- Changing the page of a list scrolls to the top of the list instantly, without smooth scrolling.
 
 ## Don'ts
 - No hex, rgb or named colors outside `tokens-source`.
@@ -128,6 +130,7 @@ components:
 - Action pages (specialist profile + booking): one column below 960px with the action panel after the info; from `bp.up(960px)` two columns, the right one fixed (`--booking-width: 400px`) and `position: sticky`.
 - `bp.up(1280px)`: side column layouts (profile avatar column), three-column forms.
 - Page container: `width: min(100%, var(--page-width))` with `--page-gutter` inline padding.
+- List pages with a paginator use `--space-24` bottom padding below 600px and `--space-80` from `bp.up(600px)`.
 - Raw `@media` is allowed only for `hover`, `prefers-reduced-motion` and `max-height`.
 
 ## Accessibility

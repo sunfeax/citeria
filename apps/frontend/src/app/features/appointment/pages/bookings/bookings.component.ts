@@ -1,5 +1,13 @@
 import { CurrencyPipe, formatDate } from '@angular/common';
-import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -134,6 +142,7 @@ export class BookingsComponent {
     return status !== '' || from !== '' || to !== '';
   });
 
+  private readonly listTop = viewChild.required<ElementRef<HTMLElement>>('listTop');
   readonly page = linkedSignal({ source: this.filters, computation: () => 0 });
   readonly size = signal(10);
   readonly sizeOptions = [5, 10, 20, 50];
@@ -194,6 +203,7 @@ export class BookingsComponent {
   onPage(event: PageEvent): void {
     this.page.set(event.pageIndex);
     this.size.set(event.pageSize);
+    this.listTop().nativeElement.scrollIntoView();
   }
 
   retry(): void {
