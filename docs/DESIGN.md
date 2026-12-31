@@ -136,7 +136,7 @@ components:
 - Action pages (specialist profile + booking): one column below 960px with the action panel after the info; from `bp.up(960px)` two columns, the right one fixed (`--booking-width: 400px`) and `position: sticky`.
 - `bp.up(1280px)`: side column layouts (profile avatar column), three-column forms.
 - Page container: `width: min(100%, var(--page-width))` with `--page-gutter` inline padding.
-- List pages with a paginator use `--space-24` bottom padding below 600px and `--space-80` from `bp.up(600px)`.
+- Pages use `--space-24` bottom padding below 600px and `--space-80` from `bp.up(600px)`.
 - The home hero, including the calendar board, fits the first screen on laptops, tablets and most phones: row height and vertical padding scale with `svh`, and the user's booking is always fully visible. The board shows 4 hours on phones and 5 from `bp.up(600px)`.
 - Raw `@media` is allowed only for `hover`, `prefers-reduced-motion` and `max-height`.
 
