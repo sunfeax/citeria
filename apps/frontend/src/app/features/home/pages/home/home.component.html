@@ -10,7 +10,11 @@
         <a class="button button--primary" [routerLink]="routePaths.offerings">
           Find a specialist
         </a>
-        <a class="hero__link" href="#how-it-works">How it works</a>
+        @if (sessionStore.user()) {
+          <a class="hero__link" href="#how-it-works">How it works</a>
+        } @else {
+          <button class="button button--outlined" appDemoTrigger>Try the demo</button>
+        }
       </div>
     </div>
   </div>
@@ -18,7 +22,7 @@
   <div
     class="board"
     role="img"
-    aria-label="Example week of appointments, with your physiotherapy booking on Wednesday at 14:00"
+    aria-label="Example week of appointments, with your physiotherapy booking on Wednesday at 10:30"
   >
     @for (day of days; track day; let index = $index) {
       <span
@@ -30,7 +34,11 @@
       </span>
     }
     @for (hour of hours; track hour; let index = $index) {
-      <span class="board__hour" [style.grid-row]="index * 2 + 2 + ' / span 2'">
+      <span
+        class="board__hour"
+        [class.board__wide-only]="index > 3"
+        [style.grid-row]="index * 2 + 2 + ' / span 2'"
+      >
         {{ hour }}
       </span>
     }

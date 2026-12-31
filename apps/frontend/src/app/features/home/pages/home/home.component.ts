@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HomeFaqComponent } from '../../components/home-faq/home-faq.component';
+import { DemoTriggerDirective } from '../../../auth/components/demo-dialog/demo-trigger.directive';
 import { SessionStore } from '../../../auth/session.store';
 import { routePaths } from '../../../../shared/util/route-paths';
 
 const FIRST_HOUR = 9;
-const LAST_HOUR = 18;
+const LAST_HOUR = 14;
 
 interface BoardEntry {
   day: number;
@@ -24,7 +25,7 @@ function formatSlot(halfHours: number): string {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, HomeFaqComponent],
+  imports: [RouterLink, DemoTriggerDirective, HomeFaqComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })
@@ -44,24 +45,20 @@ export class HomeComponent {
   protected readonly entries = (
     [
       { day: 1, start: 1, span: 2, label: 'Haircut' },
-      { day: 1, start: 6, span: 3, label: 'Yoga class' },
-      { day: 1, start: 12, span: 3, label: 'Tax advice' },
+      { day: 1, start: 4, span: 3, label: 'Yoga class' },
+      { day: 1, start: 8, span: 2, label: 'Tax advice', isWideOnly: true },
       { day: 2, start: 2, span: 2, label: 'Piano lesson' },
-      { day: 2, start: 8, span: 4, label: 'Massage' },
-      { day: 2, start: 14, span: 2, label: 'Coaching' },
+      { day: 2, start: 5, span: 3, label: 'Massage' },
       { day: 3, start: 0, span: 2, label: 'Dental check-up' },
-      { day: 3, start: 4, span: 3, label: 'English lesson' },
-      { day: 3, start: 10, span: 3, label: 'Physio', isOwn: true },
-      { day: 3, start: 15, span: 2, label: 'Coaching' },
-      { day: 4, start: 3, span: 3, label: 'Legal advice', isWideOnly: true },
-      { day: 4, start: 9, span: 2, label: 'Nutrition', isWideOnly: true },
-      { day: 4, start: 13, span: 2, label: 'Haircut', isWideOnly: true },
-      { day: 5, start: 1, span: 4, label: 'Massage', isWideOnly: true },
-      { day: 5, start: 7, span: 2, label: 'English lesson', isWideOnly: true },
-      { day: 5, start: 12, span: 3, label: 'Coaching', isWideOnly: true },
-      { day: 6, start: 2, span: 3, label: 'Yoga class', isWideOnly: true },
-      { day: 6, start: 7, span: 2, label: 'Haircut', isWideOnly: true },
-      { day: 7, start: 5, span: 2, label: 'Piano lesson', isWideOnly: true },
+      { day: 3, start: 3, span: 3, label: 'Physio', isOwn: true },
+      { day: 3, start: 8, span: 2, label: 'English lesson', isWideOnly: true },
+      { day: 4, start: 1, span: 3, label: 'Legal advice', isWideOnly: true },
+      { day: 4, start: 6, span: 2, label: 'Nutrition', isWideOnly: true },
+      { day: 5, start: 3, span: 4, label: 'Massage', isWideOnly: true },
+      { day: 5, start: 8, span: 2, label: 'Coaching', isWideOnly: true },
+      { day: 6, start: 0, span: 3, label: 'Yoga class', isWideOnly: true },
+      { day: 6, start: 5, span: 2, label: 'Haircut', isWideOnly: true },
+      { day: 7, start: 4, span: 2, label: 'Piano lesson', isWideOnly: true },
     ] satisfies BoardEntry[]
   ).map(entry => ({
     ...entry,
