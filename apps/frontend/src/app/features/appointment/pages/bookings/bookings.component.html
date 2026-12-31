@@ -7,7 +7,49 @@
       </p>
     </header>
 
-    <div class="bookings__filters" role="search">
+    <div class="bookings__bar">
+      <p class="bookings__summary">{{ filterSummary() }}</p>
+      @if (hasFilters()) {
+        <button
+          matIconButton
+          type="button"
+          aria-label="Clear filters"
+          (click)="clearFilters()"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+      <button
+        matIconButton
+        class="bookings__toggle"
+        [class.bookings__toggle--active]="hasCustomControls()"
+        type="button"
+        aria-controls="booking-filters"
+        [attr.aria-expanded]="areControlsOpen()"
+        [attr.aria-label]="hasCustomControls() ? 'Filters, applied' : 'Filters'"
+        (click)="areControlsOpen.set(!areControlsOpen())"
+      >
+        <mat-icon>tune</mat-icon>
+      </button>
+      <button
+        matIconButton
+        class="bookings__toggle"
+        [class.bookings__toggle--active]="rangeStart()"
+        type="button"
+        aria-haspopup="dialog"
+        [attr.aria-label]="rangeStart() ? 'Dates, applied' : 'Choose dates'"
+        (click)="rangePicker.open()"
+      >
+        <mat-icon>calendar_month</mat-icon>
+      </button>
+    </div>
+
+    <div
+      id="booking-filters"
+      class="bookings__filters"
+      [class.bookings__filters--open]="areControlsOpen()"
+      role="search"
+    >
       <mat-form-field subscriptSizing="dynamic">
         <mat-select [(ngModel)]="status" aria-label="Status">
           @for (option of statusOptions; track option.value) {
@@ -27,7 +69,7 @@
           <input matEndDate [(ngModel)]="rangeEnd" aria-label="End date" />
         </mat-date-range-input>
         <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
-        <mat-date-range-picker #rangePicker />
+        <mat-date-range-picker #rangePicker [touchUi]="isPhone()" />
       </mat-form-field>
 
       <mat-form-field subscriptSizing="dynamic">
@@ -93,9 +135,13 @@
             </div>
 
             <div class="booking-card__side">
-              <strong class="booking-card__price">
-                {{ appointment.priceAmount | currency: 'EUR' }}
-              </strong>
+              <p class="booking-card__price">
+                <strong>{{ appointment.priceAmount | currency: 'EUR' }}</strong>
+                <span class="booking-card__duration">
+                  <mat-icon aria-hidden="true">schedule</mat-icon>
+                  {{ durationMinutes(appointment) }} min
+                </span>
+              </p>
               @let actions = actionsFor(appointment);
               @if (actions.length) {
                 <div class="booking-card__actions">

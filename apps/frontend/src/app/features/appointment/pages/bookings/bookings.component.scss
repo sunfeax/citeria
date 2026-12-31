@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'filter-toggle';
 
 .bookings {
   min-height: 100%;
@@ -21,17 +22,46 @@
   margin-bottom: var(--space-32);
 }
 
+.bookings__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
+}
+
+.bookings__summary {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-soft);
+  font-size: var(--font-size-14);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookings__toggle {
+  @include filter-toggle.styles;
+}
+
+.bookings__toggle--active {
+  @include filter-toggle.active;
+}
+
 .bookings__filters {
-  display: grid;
+  display: none;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   gap: var(--space-12);
-  margin-bottom: var(--space-20);
+  margin-bottom: var(--space-12);
+}
+
+.bookings__filters--open {
+  display: grid;
 }
 
 .bookings__dates {
-  grid-column: 1 / -1;
-  order: 1;
+  display: none;
 }
 
 .bookings__filters mat-form-field {
@@ -194,26 +224,49 @@ mat-progress-bar {
 }
 
 .booking-card__side {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  gap: var(--space-16);
   padding-top: var(--space-16);
   border-top: var(--border-width-1) solid var(--color-border-soft);
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
 }
 
 .booking-card__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8) var(--space-12);
+  margin: 0;
   color: var(--color-text);
-  font-size: var(--font-size-20);
+  font-size: var(--font-size-16);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-heading);
+
+  strong {
+    font-weight: inherit;
+  }
+}
+
+.booking-card__duration {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+
+  mat-icon {
+    width: var(--icon-size-20);
+    height: var(--icon-size-20);
+    font-size: var(--icon-size-20);
+  }
 }
 
 .booking-card__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);
+
+  button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
 }
 
 .booking-card__actions mat-progress-spinner {
@@ -244,13 +297,18 @@ mat-progress-bar {
 }
 
 @include bp.up(600px) {
+  .bookings__bar {
+    display: none;
+  }
+
   .bookings__filters {
+    display: grid;
+    margin-bottom: var(--space-20);
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   }
 
   .bookings__dates {
-    grid-column: auto;
-    order: 0;
+    display: block;
   }
 }
 
@@ -263,18 +321,20 @@ mat-progress-bar {
   }
 
   .booking-card__side {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    align-items: flex-end;
     flex: 0 0 auto;
+    justify-items: end;
     padding-top: 0;
     border-top: 0;
   }
 
   .booking-card__actions {
     justify-content: flex-end;
+
+    button {
+      flex: none;
+    }
   }
+
   .booking-card__meta {
     display: flex;
     flex-wrap: wrap;

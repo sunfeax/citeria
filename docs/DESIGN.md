@@ -68,7 +68,8 @@ components:
   states: hover, focus-visible, disabled, busy (mat-progress-spinner inside the button, button disabled)
   input: { use: 'mat-form-field appearance outline', height: 48px, text: 14px, radius: 12 }
   filter-field: { height: 40px, radius: 24 }             # catalog filter bar
-  filter-toggle: { use: 'outlined round icon button (tune) to the right of the search field', shown: below 600px only, behavior: 'opens the other filters in full-width rows below', applied: 'icon and outline in --color-primary, aria-label "Filters, applied"' }
+  filter-toggle: { use: 'outlined round icon button (tune), @include filter-toggle.styles', place: 'right of the search field, or right of the filter summary when there is no search', shown: below 600px only, behavior: 'opens the other filters in rows below', applied: 'icon and outline in --color-primary, aria-label "Filters, applied"' }
+  filter-summary: { use: 'My bookings below 600px: applied dates and status as 14px text, clear icon button when filters are set, filter-toggle, calendar button', calendar: 'filter-toggle style, opens the range picker with touchUi' }
   card: { bg: surface, radius: 24, padding: --space-24, form-padding: --space-32, border: none, shadow: none }
   inset-panel: { radius: 12, padding: --space-24 }       # e.g. danger zone inside a card
   service-groups: { use: 'one card per state (Active, Inactive) with identical styles', header: 'section-title + count, one-line explanation below', items: 'no status badges', inactive: 'card is rendered only when it has items' }
@@ -91,12 +92,12 @@ components:
   avatar-controls: { use: 'outlined button with a camera icon ("Upload photo", or "Change" when a photo is set) + danger icon button to remove, hint below', layout: 'to the right of the photo, under it from 1280px', visibility: always }
   loading: { list: mat-progress-bar 3px above content, stale content opacity 0.55 }
   empty-error-state: { card, padding: --space-48, centered icon + text + one action }
-  booking-card: { use: 'li in a ul, one per appointment', bg: surface, radius: 24, padding: --space-24, content: 'heading row (title + status badge, wraps), meta rows with 20px icons (person, event), optional caption, price + actions (the actions block is rendered only when there are actions)', date: 'EEE, d MMM · HH:mm–HH:mm, year only when not current', layout: 'column below 960px with price left and actions right in a row separated by a --color-border-soft 1px line; from 960px a row with details on the left (meta items in one line) and price + actions on the right', badge: booking-status tone, actions: 'one filled primary action, the rest outlined' }
+  booking-card: { use: 'li in a ul, one per appointment', bg: surface, radius: 24, padding: --space-24, content: 'heading row (title + status badge, wraps), meta rows with 20px icons (person, event), optional caption, price-duration + actions (the actions block is rendered only when there are actions)', date: 'EEE, d MMM · HH:mm–HH:mm, year only when not current', layout: 'column below 960px: a --color-border-soft 1px line, then price left and duration right, then full-width actions; from 960px a row with details on the left (meta items in one line) and price-duration + actions on the right', badge: booking-status tone, actions: 'one filled primary action, the rest outlined' }
   nav-badge: { bg: --color-primary, text: --color-on-primary, size: --icon-size-20, radius: full, font: 12px / 500, use: 'count of items waiting for the user, hidden at 0', collapsed sidebar: 'absolute on the icon corner' }
-  date-range: { use: 'mat-date-range-input + mat-date-range-picker inside a filter-field', behavior: 'one click on a day filters by that day, a second click completes a range; opens on click of the field or the icon', display: 'd MMM y via provideAppDateAdapter() and MAT_DATE_FORMATS (shared/util/app-date-adapter.ts)', separator: em dash, start and end share the field width equally, empty: no placeholder }
+  date-range: { use: 'mat-date-range-input + mat-date-range-picker inside a filter-field, below 600px a calendar button (see filter-summary)', behavior: 'one click on a day filters by that day, a second click completes a range; opens on click of the field or the icon', display: 'd MMM y via provideAppDateAdapter() and MAT_DATE_FORMATS (shared/util/app-date-adapter.ts)', separator: em dash, start and end share the field width equally, empty: no placeholder }
   table: { use: card list, mat-table is not used until a screen needs sortable columns }
   paginator: { use: mat-paginator, below 600px: 'one row: outlined round previous/next buttons at the edges, range label centered, page size hidden', from 600px: 'page size on the left, range label and buttons on the right' }
-  price-duration: { style: 'price and duration share size, 600 weight and --color-text', price: 'currency pipe with the offering currency (€35.00)', duration: '20px schedule icon + "60 min"', size: 'catalog card 20px below 600px, 16px above; service lists 16px', layout: 'catalog card below 600px: price left, duration right, above a full-width button; My services below 960px: the same row above full-width actions', gap-to-button: '--space-16 when the button is below' }
+  price-duration: { style: 'price and duration share size, 600 weight and --color-text', price: 'currency pipe with the offering currency (€35.00)', duration: '20px schedule icon + "60 min"', size: 'catalog card 20px below 600px, 16px above; service lists 16px', layout: 'catalog card below 600px: price left, duration right, above a full-width button; My services and booking-card below 960px: the same row above full-width actions', gap-to-button: '--space-16 when the button is below' }
 ---
 
 ## Rules
@@ -112,7 +113,7 @@ components:
 - Put component dimensions (avatar, sidebar, grid tracks) in a local custom property, e.g. `--avatar-size`.
 - Tints are `color-mix(in srgb, var(--color-x) N%, var(--color-surface))`, never a new hex.
 - Reuse a pattern from another feature by extracting it to `shared/components/` on its second use.
-- List filters on phones: with a search field, the other filters are hidden behind `filter-toggle`; without one, two controls share a row in two columns and the date range takes the full width below. From `bp.up(600px)` all filters are visible in one auto-fit grid.
+- List filters on phones: filters are hidden behind `filter-toggle`, next to the search field or to `filter-summary`; the date range opens from its own calendar button. From `bp.up(600px)` all filters are visible in one auto-fit grid.
 - Clickable card: the title is the link and its `::after` covers the card (`position: absolute; inset: 0`); other controls in the card sit above it with `position: relative`. On hover the title turns `--color-primary`; the focus ring outlines the whole card via `:has(:focus-visible)`.
 - Changing the page of a list scrolls to the top of the list instantly, without smooth scrolling.
 
@@ -150,7 +151,7 @@ components:
 - Tokens: `apps/frontend/src/styles.scss` (`:root` for light, `:root[data-theme='dark']` overrides).
 - Breakpoints: `@use 'breakpoints' as bp;` then `@include bp.up(960px) { ... }`.
 - Global Material config and shared classes (`.btn-block`, `.btn-lg`, `.app-snack-bar--*`): `styles.scss`.
-- Page-level shared styles: `apps/frontend/src/styles/_page.scss`, `auth-page.scss`; the choice-toggle mixin is in `_choice-toggle.scss`.
+- Page-level shared styles: `apps/frontend/src/styles/_page.scss`, `auth-page.scss`; mixins are in `_choice-toggle.scss` and `_filter-toggle.scss`.
 - Shared UI: `shared/components/` (brand), `shared/dialogs/` (confirm-dialog), `shared/layout/` (header, footer, sidebar, layouts).
 - Services: `DialogService`, `SnackbarService`, `ThemeService` in `shared/services/`.
 - Component SCSS holds layout only: grid/flex, placement and token references.

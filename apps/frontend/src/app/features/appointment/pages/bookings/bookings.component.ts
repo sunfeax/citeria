@@ -1,3 +1,4 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { CurrencyPipe, formatDate } from '@angular/common';
 import {
   Component,
@@ -8,9 +9,14 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { rxResource, takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import {
+  rxResource,
+  takeUntilDestroyed,
+  toObservable,
+  toSignal,
+} from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatOption } from '@angular/material/core';
 import {
   MatDatepickerToggle,
@@ -26,7 +32,7 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSelect } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
-import { EMPTY, Observable, filter, finalize, interval, switchMap, tap } from 'rxjs';
+import { EMPTY, Observable, filter, finalize, interval, map, switchMap, tap } from 'rxjs';
 import { PageableContent } from '../../../../shared/models/pageable';
 import { DialogService } from '../../../../shared/services/dialog.service';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
@@ -49,6 +55,7 @@ import { AppointmentService } from '../../services/appointment.service';
 import { BookingBadgeStore } from '../../services/booking-badge.store';
 
 const REFRESH_INTERVAL_MS = 5000;
+const TABLET_QUERY = '(min-width: 600px)';
 
 type AppointmentPage = PageableContent<Appointment>;
 type ActionKey = 'accept' | 'reject' | 'pay' | 'cancel' | 'complete';
@@ -77,6 +84,7 @@ const STATUS_VIEW: Record<AppointmentStatus, { label: string; tone: StatusTone }
     CurrencyPipe,
     FormsModule,
     MatButton,
+    MatIconButton,
     MatFormField,
     MatDateRangeInput,
     MatDateRangePicker,
@@ -124,6 +132,13 @@ export class BookingsComponent {
   readonly rangeEnd = signal<Date | null>(null);
   readonly sort = signal(this.sortOptions[0].value);
   readonly busyId = signal<string | null>(null);
+  readonly areControlsOpen = signal(false);
+  readonly isPhone = toSignal(
+    inject(BreakpointObserver)
+      .observe(TABLET_QUERY)
+      .pipe(map(({ matches }) => !matches)),
+    { initialValue: false },
+  );
   readonly timeZone = signal(Intl.DateTimeFormat().resolvedOptions().timeZone);
 
   private readonly filters = computed<AppointmentFilters>(() => ({
@@ -140,6 +155,17 @@ export class BookingsComponent {
   readonly hasFilters = computed(() => {
     const { status, from, to } = this.filters();
     return status !== '' || from !== '' || to !== '';
+  });
+
+  readonly hasCustomControls = computed(
+    () => this.status() !== '' || this.sort() !== this.sortOptions[0].value,
+  );
+
+  readonly filterSummary = computed(() => {
+    const status = this.status();
+    const statusLabel = status ? STATUS_VIEW[status].label : 'All statuses';
+    const dates = this.rangeLabel(this.rangeStart(), this.rangeEnd());
+    return dates ? `${dates} · ${statusLabel}` : statusLabel;
   });
 
   private readonly listTop = viewChild.required<ElementRef<HTMLElement>>('listTop');
@@ -229,6 +255,10 @@ export class BookingsComponent {
 
   timeLabel({ startTime, endTime, timeZone }: Appointment): string {
     return `${timeInZone(startTime, timeZone)}–${timeInZone(endTime, timeZone)}`;
+  }
+
+  durationMinutes({ startTime, endTime }: Appointment): number {
+    return (Date.parse(endTime) - Date.parse(startTime)) / 60_000;
   }
 
   deadlineLabel(deadline: string, timeZone: string): string {
@@ -398,6 +428,19 @@ export class BookingsComponent {
 
   private pickedDay(date: Date): string {
     return formatDate(date, 'yyyy-MM-dd', 'en-US');
+  }
+
+  private rangeLabel(start: Date | null, end: Date | null): string {
+    if (!start) {
+      return '';
+    }
+    const first = formatDate(start, 'd MMM', 'en-US');
+    const last = formatDate(end ?? start, 'd MMM', 'en-US');
+    if (first === last) {
+      return first;
+    }
+    const isSameMonth = start.getMonth() === end?.getMonth();
+    return `${isSameMonth ? start.getDate() : first} – ${last}`;
   }
 
   private formatDay(dateKey: string, format: string): string {

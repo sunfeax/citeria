@@ -1,4 +1,5 @@
 @use 'breakpoints' as bp;
+@use 'filter-toggle';
 
 .specialists {
   min-height: 100%;
@@ -50,23 +51,11 @@
 }
 
 .specialists__toggle {
-  border: var(--border-width-1) solid var(--color-border);
-  border-radius: var(--radius-full);
-  --mat-icon-button-icon-size: var(--icon-size-20);
-  --mat-icon-button-icon-color: var(--color-text-soft);
-
-  &:hover {
-    border-color: var(--color-border-strong);
-  }
+  @include filter-toggle.styles;
 }
 
 .specialists__toggle--active {
-  border-color: var(--color-primary);
-  --mat-icon-button-icon-color: var(--color-primary);
-
-  &:hover {
-    border-color: var(--color-primary);
-  }
+  @include filter-toggle.active;
 }
 
 .specialists__controls {
