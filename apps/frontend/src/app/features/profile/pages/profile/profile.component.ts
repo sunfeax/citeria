@@ -21,7 +21,6 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { exhaustMap, finalize, firstValueFrom, switchMap } from 'rxjs';
-import { ThemeService } from '../../../../shared/services/theme.service';
 import { SnackbarService } from '../../../../shared/services/snackbar.service';
 import { avatarUrl } from '../../../../shared/util/avatar-url';
 import { routePaths } from '../../../../shared/util/route-paths';
@@ -35,6 +34,7 @@ import {
 } from '../../../../shared/util/form-rules';
 import { UserType } from '../../../auth/models/user-type';
 import { SessionStore } from '../../../auth/session.store';
+import { MobileActionsComponent } from '../../components/mobile-actions/mobile-actions.component';
 import { ProfileService } from '../../services/profile.service';
 import { DialogService } from './../../../../shared/services/dialog.service';
 import {
@@ -62,6 +62,7 @@ type SettingsSection = 'profile' | 'security' | 'account';
     MatSuffix,
     MatInput,
     MatIcon,
+    MobileActionsComponent,
     MatProgressSpinner,
     MatTooltip,
   ],
@@ -75,7 +76,6 @@ export class ProfileComponent {
   private readonly snackbarService = inject(SnackbarService);
   private readonly dialogService = inject(DialogService);
   private readonly authService = inject(AuthService);
-  protected readonly themeService = inject(ThemeService);
 
   /** TEMPLATE HELPERS */
   readonly getFieldError = getFieldError;
@@ -254,18 +254,6 @@ export class ProfileComponent {
         error: err =>
           this.snackbarService.requestError(err, 'Unable to remove the photo.'),
       });
-  }
-
-  logout(): void {
-    this.dialogService
-      .confirm({
-        title: 'Logout',
-        message: 'Do you want to sign out?',
-        confirmText: 'Logout',
-        variant: 'danger',
-      })
-      .pipe(exhaustMap(() => this.authService.logout()))
-      .subscribe();
   }
 
   deleteAccount(): void {

@@ -1,0 +1,37 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+
+  @include bp.up(600px) {
+    display: none;
+  }
+}
+
+mat-nav-list {
+  margin-top: var(--space-16);
+  padding-block: var(--space-8);
+  overflow: hidden;
+  border-radius: var(--radius-24);
+  background: var(--color-surface);
+  --mat-list-active-indicator-shape: 0;
+  --mat-list-list-item-leading-icon-start-space: var(--space-20);
+  --mat-list-list-item-leading-icon-end-space: var(--space-16);
+  --mat-list-list-item-leading-icon-color: var(--color-text-muted);
+  --mat-list-list-item-hover-leading-icon-color: var(--color-text-muted);
+  --mat-list-list-item-focus-label-text-color: var(--color-text);
+  --mat-list-list-item-label-text-color: var(--color-text);
+  --mat-list-list-item-hover-label-text-color: var(--color-text);
+  --mat-list-list-item-label-text-size: var(--font-size-14);
+  --mat-list-list-item-label-text-weight: var(--font-weight-medium);
+  --mat-list-list-item-label-text-tracking: normal;
+}
+
+.logout {
+  --mat-list-list-item-leading-icon-color: var(--color-danger);
+  --mat-list-list-item-hover-leading-icon-color: var(--color-danger);
+}
+
+button {
+  text-align: start;
+}

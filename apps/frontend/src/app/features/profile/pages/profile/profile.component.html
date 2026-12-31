@@ -30,49 +30,48 @@
       </header>
       <div class="profile-details">
         <div class="profile-avatar">
-          <div class="profile-avatar__photo" [class.is-busy]="isAvatarLoading()">
-            <span class="profile-avatar__preview">
-              @if (avatarSrc(); as src) {
-                <img [src]="src" alt="Your profile photo" />
-              } @else {
-                <mat-icon aria-hidden="true">person</mat-icon>
-              }
-            </span>
-            <div class="profile-avatar__controls">
-              <input
-                #avatarInput
-                hidden
-                type="file"
-                [accept]="avatarAccept"
-                (change)="onAvatarSelected($event)"
-              />
+          <span class="profile-avatar__preview">
+            @if (avatarSrc(); as src) {
+              <img [src]="src" alt="Your profile photo" />
+            } @else {
+              <mat-icon aria-hidden="true">person</mat-icon>
+            }
+          </span>
+          <div class="profile-avatar__controls">
+            <input
+              #avatarInput
+              hidden
+              type="file"
+              [accept]="avatarAccept"
+              (change)="onAvatarSelected($event)"
+            />
+            <button
+              matButton="outlined"
+              type="button"
+              [disabled]="isAvatarLoading()"
+              [attr.aria-label]="avatarSrc() ? 'Change photo' : 'Upload photo'"
+              (click)="avatarInput.click()"
+            >
               @if (isAvatarLoading()) {
-                <mat-progress-spinner mode="indeterminate" diameter="32" />
+                <mat-progress-spinner mode="indeterminate" diameter="20" />
               } @else {
-                <button
-                  matIconButton
-                  type="button"
-                  class="profile-avatar__control"
-                  [attr.aria-label]="avatarSrc() ? 'Change photo' : 'Upload photo'"
-                  [matTooltip]="avatarSrc() ? 'Change photo' : 'Upload photo'"
-                  (click)="avatarInput.click()"
-                >
-                  <mat-icon>photo_camera</mat-icon>
-                </button>
-                @if (avatarSrc()) {
-                  <button
-                    matIconButton
-                    type="button"
-                    class="profile-avatar__control profile-avatar__control--danger"
-                    aria-label="Remove photo"
-                    matTooltip="Remove photo"
-                    (click)="removeAvatar()"
-                  >
-                    <mat-icon>delete</mat-icon>
-                  </button>
-                }
+                <mat-icon aria-hidden="true">photo_camera</mat-icon>
               }
-            </div>
+              {{ avatarSrc() ? 'Change' : 'Upload photo' }}
+            </button>
+            @if (avatarSrc()) {
+              <button
+                matIconButton
+                type="button"
+                class="profile-avatar__remove"
+                aria-label="Remove photo"
+                matTooltip="Remove photo"
+                [disabled]="isAvatarLoading()"
+                (click)="removeAvatar()"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
           </div>
           <p class="profile-avatar__hint">PNG or JPEG, up to 5 MB.</p>
         </div>
@@ -325,20 +324,5 @@
     </section>
   </div>
 
-  <div class="mobile-actions">
-    <button matButton="outlined" type="button" (click)="themeService.toggle()">
-      <mat-icon aria-hidden="true">
-        {{ themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}
-      </mat-icon>
-      {{ themeService.theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
-    </button>
-    <a matButton="outlined" [routerLink]="routePaths.help">
-      <mat-icon aria-hidden="true">help</mat-icon>
-      Help
-    </a>
-    <button matButton="outlined" type="button" (click)="logout()">
-      <mat-icon aria-hidden="true">logout</mat-icon>
-      Logout
-    </button>
-  </div>
+  <app-mobile-actions />
 </section>

@@ -117,17 +117,12 @@ h3 {
   --avatar-size: 88px;
   display: grid;
   grid-template-columns: var(--avatar-size) minmax(0, 1fr);
-  align-items: center;
   justify-items: start;
-  gap: var(--space-16);
-}
-
-.profile-avatar__photo {
-  position: relative;
-  width: var(--avatar-size);
+  gap: var(--space-8) var(--space-16);
 }
 
 .profile-avatar__preview {
+  grid-row: span 2;
   display: grid;
   place-items: center;
   width: var(--avatar-size);
@@ -151,43 +146,14 @@ h3 {
 }
 
 .profile-avatar__controls {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-black) 55%, transparent);
-  opacity: 0;
-  --mat-progress-spinner-active-indicator-color: var(--color-white);
+  align-self: end;
+  gap: var(--space-4);
 }
 
-.profile-avatar__photo:hover .profile-avatar__controls,
-.profile-avatar__photo:focus-within .profile-avatar__controls,
-.profile-avatar__photo.is-busy .profile-avatar__controls {
-  opacity: 1;
-}
-
-.profile-avatar__control {
-  --mat-icon-button-icon-color: var(--color-text);
-  --mat-icon-button-state-layer-size: 36px;
-  width: 36px;
-  height: 36px;
-  padding: var(--space-6);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 var(--border-width-1) var(--color-border);
-}
-
-.profile-avatar__control mat-icon {
-  width: var(--icon-size-20);
-  height: var(--icon-size-20);
-  font-size: var(--icon-size-20);
-}
-
-.profile-avatar__control--danger {
+.profile-avatar__remove {
   --mat-icon-button-icon-color: var(--color-danger);
-  box-shadow: inset 0 0 0 var(--border-width-1) var(--color-danger);
 }
 
 .profile-avatar__hint {
@@ -273,21 +239,7 @@ mat-form-field {
   );
 }
 
-.mobile-actions {
-  display: grid;
-  gap: var(--space-8);
-  margin-top: var(--space-16);
-
-  a {
-    --mat-button-outlined-label-text-color: var(--color-text);
-  }
-}
-
 @include bp.up(600px) {
-  .mobile-actions {
-    display: none;
-  }
-
   .profile-page {
     padding: clamp(var(--space-40), 5vw, var(--space-64)) var(--page-gutter)
       var(--space-80);
@@ -318,19 +270,6 @@ mat-form-field {
   .profile-avatar {
     --avatar-size: 120px;
     column-gap: var(--space-24);
-  }
-
-  .profile-avatar__control {
-    --mat-icon-button-state-layer-size: 40px;
-    width: 40px;
-    height: 40px;
-    padding: var(--space-8);
-  }
-
-  .profile-avatar__control mat-icon {
-    width: var(--icon-size-24);
-    height: var(--icon-size-24);
-    font-size: var(--icon-size-24);
   }
 
   .profile-form__grid {
@@ -377,8 +316,11 @@ mat-form-field {
   .profile-avatar {
     --avatar-size: 176px;
     grid-template-columns: minmax(0, 1fr);
-    align-items: normal;
     justify-items: center;
+  }
+
+  .profile-avatar__preview {
+    grid-row: auto;
   }
 
   .profile-avatar__preview mat-icon {
@@ -393,23 +335,6 @@ mat-form-field {
 
   .profile-form__grid--three-columns {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (hover: hover) {
-  .profile-avatar__photo:hover .profile-avatar__preview mat-icon,
-  .profile-avatar__photo:focus-within .profile-avatar__preview mat-icon {
-    visibility: hidden;
-  }
-}
-
-@media (hover: none) {
-  .profile-avatar__controls {
-    position: static;
-    margin-top: var(--space-8);
-    background: none;
-    opacity: 1;
-    --mat-progress-spinner-active-indicator-color: var(--color-primary);
   }
 }
 

@@ -1,0 +1,16 @@
+<mat-nav-list aria-label="App settings">
+  <button mat-list-item type="button" (click)="themeService.toggle()">
+    <mat-icon matListItemIcon aria-hidden="true">
+      {{ themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}
+    </mat-icon>
+    {{ themeService.theme() === 'dark' ? 'Light theme' : 'Dark theme' }}
+  </button>
+  <a mat-list-item [routerLink]="routePaths.help">
+    <mat-icon matListItemIcon aria-hidden="true">help</mat-icon>
+    Help
+  </a>
+  <button mat-list-item type="button" class="logout" (click)="logout()">
+    <mat-icon matListItemIcon aria-hidden="true">logout</mat-icon>
+    Logout
+  </button>
+</mat-nav-list>
