@@ -104,7 +104,7 @@ components:
 - Destructive actions always go through `DialogService` confirmation.
 - Show errors with `SnackbarService` unless the error belongs to a form field (`mat-error`).
 - Status is never shown by color alone: badges carry text.
-- Use `.page-title` / `.page-title--display` / `.page-lede` for page headings instead of re-declaring their styles.
+- Use `.page-title` / `.page-lede` for page headings instead of re-declaring their styles.
 - Put component dimensions (avatar, sidebar, grid tracks) in a local custom property, e.g. `--avatar-size`.
 - Tints are `color-mix(in srgb, var(--color-x) N%, var(--color-surface))`, never a new hex.
 - Reuse a pattern from another feature by extracting it to `shared/components/` on its second use.
@@ -127,7 +127,7 @@ components:
 ## Responsive
 - Base styles target phones (< 600px): single column, header nav wraps under the brand row, signed-in pages get a bottom bar and bottom padding equal to `--bottom-nav-height`.
 - `bp.up(600px)`: two-column forms, inline header nav, page padding switches to `--page-gutter`, the bottom bar turns into the side bar.
-- `bp.up(960px)`: split layouts (hero, auth, register photo), tables, horizontal danger zones.
+- `bp.up(960px)`: split layouts (hero, register photo), tables, horizontal danger zones.
 - Action pages (specialist profile + booking): one column below 960px with the action panel after the info; from `bp.up(960px)` two columns, the right one fixed (`--booking-width: 400px`) and `position: sticky`.
 - `bp.up(1280px)`: side column layouts (profile avatar column), three-column forms.
 - Page container: `width: min(100%, var(--page-width))` with `--page-gutter` inline padding.
